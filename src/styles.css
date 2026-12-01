@@ -344,7 +344,7 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 .broadcast-footer { position: absolute; left: 60px; right: 60px; bottom: 32px; display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--border); }
 .broadcast-footer > span { font-size: 24px; font-weight: 750; }
 .broadcast-footer small { font-family: var(--font-mono); font-size: 17px; color: var(--muted-foreground); }
-.live-slot .pixgg-alert-frame { width: 800px; height: 480px; transform: translate(-50%, -50%) scale(.7); }
+.live-slot .pixgg-alert-frame { width: 800px; height: 480px; transform: translate(-50%, -50%) scale(1); }
 .clean-stage { background: var(--broadcast-background); }
 .clean-canvas { border: 0; }
 .clean-canvas .styled-slot { background: transparent; border: 0; }
