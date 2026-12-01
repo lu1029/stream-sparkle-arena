@@ -6,7 +6,7 @@ import { WidgetDiagnostics } from '@/components/widget-diagnostics';
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: 'LiveScope — Diagnóstico de widgets da live' },
-    { name: 'description', content: 'Diagnóstico dos widgets TikFinity e Pix na Tela: teste os links originais, confira a incorporação e identifique bloqueios externos.' },
+    { name: 'description', content: 'Diagnóstico dos quatro widgets TikFinity originais e conferência do QR Code PixGG da live infinita.' },
     { property: 'og:title', content: 'LiveScope — Diagnóstico de widgets da live' },
     { property: 'og:description', content: 'Conexões, testes individuais e restrições dos widgets da sua live em um único lugar.' },
     { property: 'og:type', content: 'website' },

@@ -9,3 +9,10 @@
 - [x] Preparar exportação de cena OBS com os sete links como fontes independentes.
 - [x] Validar navegação, painel, exportação e tamanhos de tela.
 - [ ] Confirmar importação e eventos reais no OBS — depende do OBS e da live do usuário; não disponíveis neste ambiente.
+
+## Nova composição PixGG
+- [x] Remover os três widgets Pix na Tela e inserir o QR Code enviado.
+- [x] Centralizar e destacar o cronômetro original, com os demais elementos ao redor como na referência.
+- [x] Verificar o tipo e a segurança do link PixGG antes de incorporar alertas.
+- [x] Atualizar diagnóstico, exportação e testes para a nova composição.
+- [ ] Confirmar entrega real e áudio do PixGG — depende de conectar o link privado na sessão e disparar evento na conta do usuário.

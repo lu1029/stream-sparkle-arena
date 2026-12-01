@@ -3,9 +3,9 @@ import { canvasSize, createObsCollection, liveSlots } from '@/lib/live-layout';
 import { widgets } from '@/lib/widgets';
 
 describe('Vertical live composition', () => {
-  it('keeps a 9:16 canvas and all seven widgets inside its boundaries', () => {
+  it('keeps a 9:16 canvas and all six widgets inside its boundaries', () => {
     expect(canvasSize.width / canvasSize.height).toBe(9 / 16);
-    expect(liveSlots).toHaveLength(7);
+    expect(liveSlots).toHaveLength(6);
     for (const slot of liveSlots) {
       expect(slot.x).toBeGreaterThanOrEqual(0);
       expect(slot.y).toBeGreaterThanOrEqual(0);
@@ -20,24 +20,21 @@ describe('Vertical live composition', () => {
       }
     }
   });
-  it('places the followers above the timer and Pix goal near the bottom QR', () => {
-    const follower = liveSlots.find(s => s.id === 'followers');
+  it('centers the timer vertically and keeps QR below it', () => {
     const timer = liveSlots.find(s => s.id === 'timer');
-    const goal = liveSlots.find(s => s.id === 'pix-goal');
     const qr = liveSlots.find(s => s.id === 'qr');
-    expect(follower?.y).toBe(65);
-    expect(timer?.y).toBe(630);
-    expect(goal?.y).toBe(1445);
-    expect(qr?.y).toBe(1620);
+    expect(timer ? timer.y + timer.height / 2 : null).toBe(960);
+    expect(timer ? timer.x + timer.width / 2 : null).toBe(540);
+    expect(qr?.y).toBe(1310);
   });
-  it('exports every original URL as an independent OBS browser source without cropping', () => {
+  it('exports four original URLs and the uploaded QR as an independent OBS browser source without cropping', () => {
     const collection = createObsCollection();
     const browsers = collection.sources.filter(s => s.id === 'browser_source');
-    expect(browsers).toHaveLength(7);
-    expect(browsers.map(s => 'url' in s.settings ? s.settings.url : null)).toEqual(widgets.map(w => w.url));
+    expect(browsers).toHaveLength(5);
+    expect(browsers.slice(0, 4).map(s => 'url' in s.settings ? s.settings.url : null)).toEqual(widgets.map(w => w.url));
     const scene = collection.sources.find(s => s.id === 'scene');
     if (!scene || !('items' in scene.settings)) throw new Error('Missing scene');
-    expect(scene.settings.items).toHaveLength(7);
+    expect(scene.settings.items).toHaveLength(5);
     for (const item of scene.settings.items) {
       expect(item.bounds_type).toBe(2);
       expect(item.crop_left + item.crop_top + item.crop_right + item.crop_bottom).toBe(0);
