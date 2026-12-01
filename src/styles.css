@@ -325,9 +325,9 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 .broadcast-heading h2 { font-size: 72px; line-height: .95; font-weight: 750; margin-top: 24px; color: var(--broadcast-ink); }
 .broadcast-heading h2 > span { color: var(--primary); }
 .broadcast-tag { position: absolute; right: 0; bottom: 4px; width: 340px; font-size: 23px; line-height: 1.6; font-weight: 550; color: var(--muted-foreground); }
-.timer-caption { position: absolute; top: 735px; left: 60px; right: 60px; display: flex; align-items: center; gap: 20px; color: var(--primary); font-size: 24px; font-weight: 700; }
+.timer-caption { position: absolute; top: 722px; left: 60px; right: 60px; display: flex; align-items: center; gap: 20px; color: var(--primary); font-size: 24px; font-weight: 700; }
 .timer-caption > span { flex: 1; height: 2px; background: var(--primary); }
-.styled-slot { background: var(--broadcast-surface); border: 1px solid var(--border); border-radius: 8px; }
+.styled-slot { background: color-mix(in oklab, var(--primary) 6%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent); border-radius: 18px; backdrop-filter: blur(10px); box-shadow: 0 0 28px -10px color-mix(in oklab, var(--primary) 60%, transparent), inset 0 1px 0 color-mix(in oklab, var(--primary) 25%, transparent); }
 .styled-slot .slot-label { font-size: 22px; top: -35px; color: var(--broadcast-ink); font-weight: 600; }
 .slot-timer { border: 2px solid var(--primary); }
 .slot-qr, .slot-alerts { background: transparent; border: 0; }
@@ -413,7 +413,7 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 .broadcast-live { animation: fx-pulse 2s ease-in-out infinite; }
 .broadcast-heading h2 > span { background: linear-gradient(90deg, var(--primary), var(--broadcast-accent), var(--primary)); background-size: 200% auto; background-clip: text; color: transparent; animation: fx-shine 4s linear infinite; }
 .timer-caption { animation: fx-breathe 2.4s ease-in-out infinite; }
-.timer-ring { left: 50px; top: 770px; width: 980px; height: 380px; border-radius: 36px; pointer-events: none; border: 3px solid var(--primary); animation: fx-glow 2.4s ease-in-out infinite; z-index: 0 !important; }
+.timer-ring { left: 20px; top: 750px; width: 1040px; height: 420px; border-radius: 36px; pointer-events: none; border: 3px solid var(--primary); animation: fx-glow 2.4s ease-in-out infinite; z-index: 0 !important; }
 .slot-qr { animation: fx-float 5s ease-in-out infinite; }
 .slot-qr .qr-original img { animation: fx-qr 3s ease-in-out infinite; }
 .donate-callout > svg { animation: fx-bounce 1.8s ease-in-out infinite; }
@@ -432,3 +432,8 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 @keyframes fx-beat { 50% { transform: scale(1.25); } }
 @keyframes fx-enter { from { opacity: 0; transform: translateY(30px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .premium-canvas * { animation: none !important; } }
+
+/* Cross-origin widget documents keep the default light scheme; matching it stops Chrome from painting an opaque white canvas behind them. */
+.live-slot iframe, .original-frame iframe { color-scheme: light; }
+.slot-timer { background: transparent; box-shadow: 0 0 60px -12px color-mix(in oklab, var(--primary) 70%, transparent); }
+.slot-timer .slot-label { display: none; }

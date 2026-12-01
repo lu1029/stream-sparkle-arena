@@ -6,7 +6,7 @@ export const liveSlots = [
   { id: 'followers', x: 60, y: 310, width: 960, height: 170 },
   { id: 'likes', x: 60, y: 535, width: 450, height: 180 },
   { id: 'last-follower', x: 570, y: 535, width: 450, height: 180 },
-  { id: 'timer', x: 60, y: 780, width: 960, height: 360 },
+  { id: 'timer', x: 30, y: 760, width: 1020, height: 400 },
   { id: 'qr', x: 60, y: 1310, width: 330, height: 500 },
   { id: 'alerts', x: 450, y: 1470, width: 570, height: 340 },
 ] as const;

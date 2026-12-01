@@ -36,3 +36,4 @@ use the editor.
 - Share the fixed 1080×1920 non-overlapping layout between the panel and OBS export; aspect-fit whole source frames rather than crop them, so both outputs preserve the same composition.
 - Generate OBS scene collections only on explicit download and never persist them; they contain private overlay links and require local video-resolution setup and event verification.
 - Load the user-supplied QR through its asset pointer; the PixGG alert URL lives only in the PIXGG_ALERT_URL secret, served by a server function to the private panel (owner accepted browser exposure), never in source, logs or OBS exports.
+- Widget iframes use color-scheme: light so the dark app scheme never forces an opaque white canvas; TikFinity internals (fonts, bar colors) are styled only in TikFinity's own editor.
