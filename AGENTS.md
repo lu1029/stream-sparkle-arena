@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep widget URLs and diagnostic states in a browser-safe module; external widgets are displayed only through original iframes, never proxies or simulated content.
+- Treat iframe load events as document signals, not proof of rendering or event delivery; visual and waiting states require explicit user confirmation.
+- Keep historical header observations separate from current iframe tests; cross-origin browser restrictions prevent automatic inspection of provider DOM and response headers.
