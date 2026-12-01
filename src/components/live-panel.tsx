@@ -8,6 +8,7 @@ import { LiveSidebar } from './live-sidebar';
 import { canvasSize, createObsCollection, liveSlots } from '@/lib/live-layout';
 import { widgets } from '@/lib/widgets';
 import { isPixggOverlayUrl, pixggQr } from '@/lib/pixgg';
+import { getPixggOverlay } from '@/lib/pixgg.functions';
 
 export function LivePanel() {
   const stage = useRef<HTMLDivElement>(null);
@@ -20,6 +21,7 @@ export function LivePanel() {
   const [loaded, setLoaded] = useState(false);
   const [clean, setClean] = useState(false);
   const [exported, setExported] = useState(false);
+  useEffect(() => { getPixggOverlay().then(r => { if (r.url) setOverlay(o => o || r.url); }).catch(() => {}); }, []);
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
@@ -51,7 +53,7 @@ export function LivePanel() {
       <div className="panel-workspace">
         <div ref={stage} className={`live-stage ${clean ? 'clean-stage' : ''}`} aria-label="Composição vertical da live">
           <div className={`live-canvas premium-canvas ${clean ? 'clean-canvas' : ''}`} style={{ width: canvasSize.width, height: canvasSize.height, transform: `translate(-50%, -50%) scale(${scale})` }}>
-            <div className="broadcast-heading"><span className="broadcast-live"><Radio /> AO VIVO</span><h2>LIVE<br /><span>INFINITA</span></h2><span className="broadcast-tag">A LIVE SÓ ACABA QUANDO O TEMPO ZERAR.</span></div>
+            <div className="fx-layer" aria-hidden="true"><span className="fx-orb fx-orb-a" /><span className="fx-orb fx-orb-b" /><span className="fx-orb fx-orb-c" />{Array.from({ length: 14 }, (_, i) => <i key={i} className="fx-spark" style={{ left: `${(i * 73) % 100}%`, animationDelay: `${(i * 0.9) % 9}s`, animationDuration: `${8 + (i % 5) * 2}s` }} />)}</div><div className="broadcast-heading"><span className="broadcast-live"><Radio /> AO VIVO</span><h2>LIVE<br /><span>INFINITA</span></h2><span className="broadcast-tag">A LIVE SÓ ACABA QUANDO O TEMPO ZERAR.</span></div>
             <div className="timer-caption"><span /> NÃO DEIXE ACABAR <span /></div>
             {liveSlots.map(slot => {
               const widget = widgets.find(w => w.id === slot.id);
@@ -60,7 +62,7 @@ export function LivePanel() {
                 {widget ? <><span className="slot-label">{widget.name}</span><iframe key={round} src={widget.url} title={widget.name} allow="autoplay" referrerPolicy="strict-origin-when-cross-origin" style={{ width: widget.width, height: widget.height, transform: `translate(-50%, -50%) scale(${fit})` }} /></> : slot.id === 'qr' ? <a href={pixggQr.donationUrl} target="_blank" rel="noopener noreferrer" className="qr-original"><img src={pixggQr.url} alt="QR Code PixGG de LBlive para enviar uma doação e mensagem" /></a> : overlay ? <iframe key={round} src={overlay} title="Alerta PixGG" allow="autoplay" referrerPolicy="no-referrer" className="pixgg-alert-frame" onLoad={() => setLoaded(true)} /> : <div className="donate-callout"><Gift /><h3>FORTALEÇA<br />NO DONATE<span>.</span></h3><p>Sua mensagem também<br />faz parte dessa live.</p><span>PIXGG.COM/LBLIVE</span></div>}
               </section>;
             })}
-            <div className="community-strip"><Heart /><span>CADA INTERAÇÃO CONTA.</span><Gift /><span>VAMOS MANTER A LIVE VIVA.</span></div>
+            <div className="timer-ring" aria-hidden="true" /><div className="community-strip"><Heart /><span>CADA INTERAÇÃO CONTA.</span><Gift /><span>VAMOS MANTER A LIVE VIVA.</span></div>
             <div className="broadcast-footer"><span>LB<span className="text-primary">LIVE</span></span><small>OBRIGADO POR FAZER PARTE.</small></div>
           </div>
         </div>

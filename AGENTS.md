@@ -35,4 +35,4 @@ use the editor.
 - Keep historical header observations separate from current iframe tests; cross-origin browser restrictions prevent automatic inspection of provider DOM and response headers.
 - Share the fixed 1080×1920 non-overlapping layout between the panel and OBS export; aspect-fit whole source frames rather than crop them, so both outputs preserve the same composition.
 - Generate OBS scene collections only on explicit download and never persist them; they contain private overlay links and require local video-resolution setup and event verification.
-- Load the user-supplied QR through its asset pointer; PixGG alert credentials may only be entered locally for the current session and must never enter source, storage, logs, URLs of this app, or OBS exports.
+- Load the user-supplied QR through its asset pointer; the PixGG alert URL lives only in the PIXGG_ALERT_URL secret, served by a server function to the private panel (owner accepted browser exposure), never in source, logs or OBS exports.
