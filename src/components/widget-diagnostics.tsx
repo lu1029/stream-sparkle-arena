@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { LiveSidebar } from './live-sidebar';
 import { Activity, ArrowUpRight, Bell, Check, CheckCheck, ChevronRight, CircleHelp, Clock3, ExternalLink, Eye, Heart, Info, Link2, ListChecks, Monitor, Play, QrCode, Radio, RefreshCw, ShieldAlert, ShieldCheck, Target, Timer, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { observedEvidence, statusLabel, widgets, type TestStatus, type Widget } from '@/lib/widgets';
@@ -58,18 +60,10 @@ export function WidgetDiagnostics() {
   }
   const SelectedIcon = icons[selected.icon];
   return <div className="app-shell">
-    <aside className="sidebar">
-      <a className="brand" href="/" aria-label="LiveScope, início"><span className="brand-mark"><Radio size={23} /></span><span>live<span className="text-primary">scope</span><small>CONTROLE DE TRANSMISSÃO</small></span></a>
-      <div className="workspace-label">WORKSPACE <span>01</span></div>
-      <div className="workspace"><span className="workspace-avatar">LB</span><div>Minha live infinita<small>TikTok LIVE</small></div><ChevronRight size={15} /></div>
-      <div className="nav-label">TRANSMISSÃO</div>
-      <Button variant="ghost" className="nav-item active" onClick={() => setGuide(false)}><ListChecks /><span>Diagnóstico</span><span className="nav-count">7</span></Button>
-      <div className="nav-item unavailable"><Monitor size={17} /><span>Painel 9:16</span><span className="soon">PRÓXIMA ETAPA</span></div>
-      <div className="sidebar-bottom"><span className="small-status"><span className="status-dot" /> Ambiente de diagnóstico</span><p>Links de overlay são privados.<br />Evite compartilhar esta tela.</p><div className="version">LIVESCOPE <span>v1.0</span></div></div>
-    </aside>
+    <LiveSidebar active="diagnostics" />
 
     <div className="main-shell">
-      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><span>Diagnóstico de widgets</span></div><div className="topbar-right"><span className="chrome-label"><ShieldCheck size={14} /> Google Chrome</span><span className="profile">LB</span></div></header>
+      <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13} /><span>Diagnóstico de widgets</span></div><div className="topbar-right"><Button asChild variant="outline" size="sm"><Link to="/painel"><Monitor />Painel 9:16</Link></Button><span className="profile">LB</span></div></header>
       <main>
         <div className="page-heading"><div><div className="eyebrow"><span className="status-dot" /> PRÉ-TRANSMISSÃO</div><h1>Diagnóstico de widgets<span className="title-dot">.</span></h1><p>Seus widgets originais. Cada conexão, à vista.</p></div><Button size="lg" onClick={() => retry()} disabled={loading > 0}><RefreshCw />{loading ? `Testando ${loading} ${loading === 1 ? 'widget' : 'widgets'}` : 'Testar todos novamente'}</Button></div>
 

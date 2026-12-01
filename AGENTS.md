@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project architecture
-- Keep widget URLs and diagnostic states in a browser-safe module; external widgets are displayed only through original iframes, never proxies or simulated content.
+- Keep widget URLs and diagnostic states in browser-safe modules; web rendering uses original iframes and OBS exports use original top-level browser sources, never proxies or simulated content.
 - Treat iframe load events as document signals, not proof of rendering or event delivery; visual and waiting states require explicit user confirmation.
 - Keep historical header observations separate from current iframe tests; cross-origin browser restrictions prevent automatic inspection of provider DOM and response headers.
+- Share the fixed 1080×1920 non-overlapping layout between the panel and OBS export; aspect-fit whole source frames rather than crop them, so both outputs preserve the same composition.
+- Generate OBS scene collections only on explicit download and never persist them; they contain private overlay links and require local video-resolution setup and event verification.
