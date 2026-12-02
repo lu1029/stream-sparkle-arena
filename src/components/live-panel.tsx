@@ -10,8 +10,8 @@ import { widgets } from '@/lib/widgets';
 import { isPixggOverlayUrl, pixggQr } from '@/lib/pixgg';
 import { getPixggOverlay } from '@/lib/pixgg.functions';
 
-// Panel-only content zoom: enlarges what TikFinity draws inside each frame without moving the frames.
-const zoom: Record<string, { scale: number; y: number }> = { timer: { scale: 1.25, y: 0 }, followers: { scale: 1.15, y: 0 }, likes: { scale: 1.1, y: 0 }, 'last-follower': { scale: 1.15, y: 0 } };
+// Panel-only placement of TikFinity's content (drawn at the iframe's top-left) inside each fixed box: absolute scale and offset in canvas px.
+const place: Record<string, { scale: number; x: number; y: number }> = { timer: { scale: 2.4, x: -412, y: 153 }, followers: { scale: 1.2, x: 24, y: 22 }, likes: { scale: 0.56, x: 1, y: 0 }, 'last-follower': { scale: 1.9, x: 61, y: -3 } };
 
 export function LivePanel() {
   const stage = useRef<HTMLDivElement>(null);
@@ -60,10 +60,9 @@ export function LivePanel() {
             <div className="timer-caption"><span /> NÃO DEIXE ACABAR <span /></div>
             {liveSlots.map(slot => {
               const widget = widgets.find(w => w.id === slot.id);
-              const fit = widget ? Math.min(slot.width / widget.width, slot.height / widget.height) * (zoom[slot.id]?.scale ?? 1) : 1;
-              const shift = zoom[slot.id]?.y ?? 0;
+              const pos = place[slot.id] ?? { scale: 1, x: 0, y: 0 };
               return <section key={slot.id} className={`live-slot styled-slot slot-${slot.id}`} style={{ left: slot.x, top: slot.y, width: slot.width, height: slot.height }} aria-label={widget?.name ?? (slot.id === 'qr' ? 'QR Code PixGG' : 'Alerta PixGG')} data-widget={slot.id}>
-                {widget ? <><span className="slot-label">{widget.name}</span><div className="slot-clip"><iframe key={round} src={widget.url} title={widget.name} allow="autoplay" referrerPolicy="strict-origin-when-cross-origin" style={{ width: widget.width, height: widget.height, transform: `translate(-50%, calc(-50% + ${shift}px)) scale(${fit})` }} /></div></> : slot.id === 'qr' ? <a href={pixggQr.donationUrl} target="_blank" rel="noopener noreferrer" className="qr-original"><img src={pixggQr.url} alt="QR Code PixGG de LBlive para enviar uma doação e mensagem" /></a> : overlay ? <div className="slot-clip"><iframe key={round} src={overlay} title="Alerta PixGG" allow="autoplay" referrerPolicy="no-referrer" className="pixgg-alert-frame" onLoad={() => setLoaded(true)} /></div> : <div className="donate-callout"><Gift /><h3>FORTALEÇA<br />NO DONATE<span>.</span></h3><p>Sua mensagem também<br />faz parte dessa live.</p><span>PIXGG.COM/LBLIVE</span></div>}
+                {widget ? <><span className="slot-label">{widget.name}</span><div className="slot-clip"><iframe key={round} src={widget.url} title={widget.name} allow="autoplay" referrerPolicy="strict-origin-when-cross-origin" style={{ width: widget.width, height: widget.height, top: 0, left: 0, transformOrigin: '0 0', transform: `translate(${pos.x}px, ${pos.y}px) scale(${pos.scale})` }} /></div></> : slot.id === 'qr' ? <a href={pixggQr.donationUrl} target="_blank" rel="noopener noreferrer" className="qr-original"><img src={pixggQr.url} alt="QR Code PixGG de LBlive para enviar uma doação e mensagem" /></a> : overlay ? <div className="slot-clip"><iframe key={round} src={overlay} title="Alerta PixGG" allow="autoplay" referrerPolicy="no-referrer" className="pixgg-alert-frame" onLoad={() => setLoaded(true)} /></div> : <div className="donate-callout"><Gift /><h3>FORTALEÇA<br />NO DONATE<span>.</span></h3><p>Sua mensagem também<br />faz parte dessa live.</p><span>PIXGG.COM/LBLIVE</span></div>}
               </section>;
             })}
             <div className="timer-ring" aria-hidden="true" /><div className="community-strip"><Heart /><span>CADA INTERAÇÃO CONTA.</span><Gift /><span>VAMOS MANTER A LIVE VIVA.</span></div>
