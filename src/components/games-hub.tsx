@@ -22,10 +22,10 @@ import { LiveSidebar } from "./live-sidebar";
 import { BattleArena } from "./games/battle-arena";
 import { RaceTrack } from "./games/race-track";
 import { useChatHub } from "@/hooks/use-chat-hub";
-import { Cooldowns, parseCommand, type ChatEvent } from "@/lib/chat-hub";
+import { Cooldowns, type ChatEvent } from "@/lib/chat-hub";
 import { games } from "@/lib/games/catalog";
-import { battleCommand, battleTimeout, newBattle, type Team, type Phase } from "@/lib/games/battle";
-import { newRace, raceCommand, raceTick, ranking } from "@/lib/games/race";
+import { battleChat, battleGift, battleTimeout, newBattle, type Team, type Phase } from "@/lib/games/battle";
+import { newRace, raceChat, raceGift, raceTick, ranking } from "@/lib/games/race";
 import arenaPreview from "@/assets/games/arena-preview.png.asset.json";
 import racePreview from "@/assets/games/race-preview.png.asset.json";
 import type { ArenaTheme } from "./games/battle-scene";
@@ -70,7 +70,7 @@ export function GamesHub({
   initialEndpoint?: string;
 }) {
   const [active, setActive] = useState(initialGame);
-  const [battle, setBattle] = useState(() => newBattle(1000, 50));
+  const [battle, setBattle] = useState(() => newBattle(1000));
   const [race, setRace] = useState(() => newRace());
   const [count, setCount] = useState(0);
   const [remaining, setRemaining] = useState(180);
@@ -107,18 +107,17 @@ export function GamesHub({
   const onEvent = useCallback(
     (e: ChatEvent) => {
       if (clean && mirroredUntil.current > Date.now()) return;
-      const c = e.gift
-        ? gifts.current.enabled
-          ? { name: gifts.current.action, args: [] }
-          : null
-        : parseCommand(e.text);
-      if (!c) return;
-      const join = ["azul", "vermelho", "correr", "entrar", "time1", "time2"].includes(c.name);
-      if (!join && !cooldown.current.allow(`${e.platform}:${e.user}:${c.name}`, e.at)) return;
       const user = `${e.platform}:${e.user}`;
       const event = { ...e, user };
-      if (current.current.active === "corrida") setRace((r) => raceCommand(r, event, c.name));
-      else setBattle((b) => battleCommand(b, event, c.name, e.at));
+      const race = current.current.active === "corrida";
+      if (e.gift) {
+        const g = e.gift;
+        if (race) setRace((r) => raceGift(r, event, g));
+        else setBattle((b) => battleGift(b, event, g));
+        return;
+      }
+      if (race) setRace((r) => raceChat(r, event));
+      else if (cooldown.current.allow(user, e.at)) setBattle((b) => battleChat(b, event, e.text));
     },
     [clean],
   );
@@ -134,7 +133,7 @@ export function GamesHub({
     setCount(0);
     if (active === "corrida") setRace(newRace(Math.min(max, 50)));
     else {
-      setBattle(newBattle(hp, max));
+      setBattle(newBattle(hp));
       setRemaining(duration);
     }
   };
@@ -232,7 +231,30 @@ export function GamesHub({
     };
   }, [clean, hub.connect, hub.disconnect, initialEndpoint, initialSource]);
   useEffect(() => {
+    if (clean && mirroredUntil.current > Date.now()) return;
+    if (active === "batalha" && phase === "lobby") {
+      setCount(3);
+      setBattle((b) => ({ ...b, phase: "countdown" }));
+    }
+    if (phase === "countdown" && count === 0) setCount(3);
+    if (phase === "lobby" && active === "corrida") {
+      const id = window.setInterval(() => setRace((r) => raceTick(r, 0.1)), 100);
+      return () => window.clearInterval(id);
+    }
+    if (phase !== "ended") return;
+    const id = window.setTimeout(() => {
+      cooldown.current.reset();
+      if (active === "corrida") setRace(newRace());
+      else {
+        setBattle(newBattle(hp));
+        setRemaining(duration);
+      }
+    }, 8000);
+    return () => window.clearTimeout(id);
+  }, [clean, phase, active, count, hp, duration]);
+  useEffect(() => {
     if (
+      false &&
       clean &&
       mirroredUntil.current < Date.now() &&
       phase === "lobby" &&
@@ -269,7 +291,7 @@ export function GamesHub({
   const send = (text: string) => hub.simulate(nick.trim() || "Visitante", text);
   const joinBots = () =>
     BOTS.forEach((name, i) =>
-      hub.simulate(name, active === "corrida" ? "!correr" : i % 2 ? "!vermelho" : "!azul"),
+      hub.simulate(name, active === "corrida" ? "oi" : i % 2 ? "vermelho" : "azul"),
     );
   const actionBots = () =>
     BOTS.forEach((name, i) =>
@@ -478,7 +500,7 @@ export function GamesHub({
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => send(active === "corrida" ? "!correr" : `!${team}`)}
+                onClick={() => send(active === "corrida" ? "oi" : team)}
               >
                 Adicionar participante
               </Button>

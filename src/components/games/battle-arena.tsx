@@ -59,8 +59,8 @@ export function BattleArena({
       {s.winner && (
         <div className="match-result">
           <Trophy />
-          <small>VITÓRIA</small>
-          <h2>TIME {s.winner.toUpperCase()}</h2>
+          <small>{s.winner === "empate" ? "RESULTADO" : "VITÓRIA"}</small>
+          <h2>{s.winner === "empate" ? "EMPATE" : `TIME ${s.winner.toUpperCase()}`}</h2>
           {mvp && (
             <p>
               MVP · {mvp.nickname} · {mvp.score} pontos
