@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AoVivoRouteImport } from './routes/ao-vivo'
 import { Route as JogosRouteImport } from './routes/jogos'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as TransmissaoJogosRouteImport } from './routes/transmissao-jogos'
 import { Route as ApiLiveInsightsRouteImport } from './routes/api/live-insights'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const PainelRoute = PainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransmissaoJogosRoute = TransmissaoJogosRouteImport.update({
+  id: '/transmissao-jogos',
+  path: '/transmissao-jogos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLiveInsightsRoute = ApiLiveInsightsRouteImport.update({
   id: '/api/live-insights',
   path: '/api/live-insights',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/ao-vivo': typeof AoVivoRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
+  '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/ao-vivo': typeof AoVivoRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
+  '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRoutesById {
@@ -61,15 +69,34 @@ export interface FileRoutesById {
   '/ao-vivo': typeof AoVivoRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
+  '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ao-vivo' | '/jogos' | '/painel' | '/api/live-insights'
+  fullPaths:
+    | '/'
+    | '/ao-vivo'
+    | '/jogos'
+    | '/painel'
+    | '/transmissao-jogos'
+    | '/api/live-insights'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ao-vivo' | '/jogos' | '/painel' | '/api/live-insights'
+  to:
+    | '/'
+    | '/ao-vivo'
+    | '/jogos'
+    | '/painel'
+    | '/transmissao-jogos'
+    | '/api/live-insights'
   id:
-    '__root__' | '/' | '/ao-vivo' | '/jogos' | '/painel' | '/api/live-insights'
+    | '__root__'
+    | '/'
+    | '/ao-vivo'
+    | '/jogos'
+    | '/painel'
+    | '/transmissao-jogos'
+    | '/api/live-insights'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +104,7 @@ export interface RootRouteChildren {
   AoVivoRoute: typeof AoVivoRoute
   JogosRoute: typeof JogosRoute
   PainelRoute: typeof PainelRoute
+  TransmissaoJogosRoute: typeof TransmissaoJogosRoute
   ApiLiveInsightsRoute: typeof ApiLiveInsightsRoute
 }
 
@@ -110,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/transmissao-jogos': {
+      id: '/transmissao-jogos'
+      path: '/transmissao-jogos'
+      fullPath: '/transmissao-jogos'
+      preLoaderRoute: typeof TransmissaoJogosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/live-insights': {
       id: '/api/live-insights'
       path: '/api/live-insights'
@@ -125,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   AoVivoRoute: AoVivoRoute,
   JogosRoute: JogosRoute,
   PainelRoute: PainelRoute,
+  TransmissaoJogosRoute: TransmissaoJogosRoute,
   ApiLiveInsightsRoute: ApiLiveInsightsRoute,
 }
 export const routeTree = rootRouteImport

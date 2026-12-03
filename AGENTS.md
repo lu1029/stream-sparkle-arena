@@ -37,3 +37,10 @@ use the editor.
 - Generate OBS scene collections only on explicit download and never persist them; they contain private overlay links and require local video-resolution setup and event verification.
 - Load the user-supplied QR through its asset pointer; the PixGG alert URL lives only in the PIXGG_ALERT_URL secret, served by a server function to the private panel (owner accepted browser exposure), never in source, logs or OBS exports.
 - Widget iframes use color-scheme: light so the dark app scheme never forces an opaque white canvas; TikFinity internals (fonts, bar colors) are styled only in TikFinity's own editor.
+
+- Keep game rules in browser-safe plain TypeScript and scenes in R3F on client-only routes; rendering must not define the game rules.
+- Load CC0 game models through asset pointers and normalize cloned instances once; never mutate cached GLTF scenes.
+- Manual test actions and platform events share one normalized command pipeline, with platform-scoped participant IDs and explicit test labels.
+- The clean game route mirrors same-origin tabs through BroadcastChannel only; OBS is a separate browser process and runs its own local WebSocket session, not an assumed cross-process mirror.
+- Use the development-only window.__game.state(), command(nickname, text), start(), and sim(seconds) hooks plus canvas[data-scene-ready] to verify games without relying on software-rendered frame timing.
+- Scene materials resolve semantic CSS tokens through a canvas color conversion; keep visual colors in the global stylesheet.

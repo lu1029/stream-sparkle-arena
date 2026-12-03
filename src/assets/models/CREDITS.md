@@ -1,0 +1,2 @@
+- Arena character: Kenney Starter Kit 3D Platformer, https://github.com/KenneyNL/Starter-Kit-3D-Platformer — models CC0. Robot character with procedural combat poses.
+- Race truck and forest: Kenney Starter Kit Racing, https://github.com/KenneyNL/Starter-Kit-Racing — models CC0.

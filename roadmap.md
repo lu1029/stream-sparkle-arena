@@ -15,4 +15,11 @@
 - [x] Centralizar e destacar o cronômetro original, com os demais elementos ao redor como na referência.
 - [x] Verificar o tipo e a segurança do link PixGG antes de incorporar alertas.
 - [x] Atualizar diagnóstico, exportação e testes para a nova composição.
-- [ ] Confirmar entrega real e áudio do PixGG — depende de conectar o link privado na sessão e disparar evento na conta do usuário.
+- [ ] Confirmar entrega real e áudio do PixGG — depende de disparar um alerta na conta PixGG e conferir áudio no computador do usuário.
+## Central de Interação visual
+- [x] Concluir arena 3D, mesa de comando e comandos de chat.
+- [x] Executar uma batalha completa antes de desenvolver a corrida.
+- [x] Implementar corrida 3D e verificar movimentos, obstáculos e pódio.
+- [x] Biblioteca visual, transmissão limpa e integração Streamer.bot.
+- [x] Validar computador/celular e salvar alterações.
+- [ ] Confirmar eventos de live real e OBS — depende do TikFinity/Streamer.bot e OBS no computador do streamer.

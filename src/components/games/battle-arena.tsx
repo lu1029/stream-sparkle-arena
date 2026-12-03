@@ -1,29 +1,73 @@
-import { Shield, Swords, Zap } from 'lucide-react';
-import { BATTLE_HP, type BattleState, type Team } from '@/lib/games/battle';
-
-const label: Record<Team, string> = { azul: 'TIME AZUL', vermelho: 'TIME VERMELHO' };
-
-function Side({ s, team }: { s: BattleState; team: Team }) {
-  const players = s.players.filter(p => p.team === team);
-  const hp = s.hp[team]; const hit = s.fx.slice(-1)[0];
-  const underAttack = !!hit && hit.team !== team && hit.kind !== 'defender';
-  return <div className={`arena-side side-${team} ${underAttack ? 'is-hit' : ''} ${s.winner === team ? 'is-winner' : ''}`}>
-    <div className="arena-head"><strong>{label[team]}</strong><span>{players.length} jogadores</span></div>
-    <div className="hp-bar"><i style={{ width: `${(hp / BATTLE_HP) * 100}%` }} /><b>{hp}</b></div>
-    {s.shield[team] > 0 && <div className="shield-chip"><Shield size={14} /> escudo {s.shield[team]}</div>}
-    <div className={`champion champion-${team}`} key={underAttack ? hit.id : 'idle'}><span className="champ-core" /><span className="champ-ring" /></div>
-    <div className="squad">{players.slice(0, 18).map(p => <span key={p.user} className="squad-member" title={p.nickname}>{p.avatar ? <img src={p.avatar} alt="" /> : p.nickname.slice(0, 2).toUpperCase()}</span>)}{players.length > 18 && <span className="squad-member">+{players.length - 18}</span>}</div>
-  </div>;
-}
-
-export function BattleArena({ s }: { s: BattleState }) {
-  const top = [...s.players].sort((x, y) => y.score - x.score).slice(0, 3);
-  return <div className="battle-arena">
-    <Side s={s} team="azul" />
-    <div className="arena-center"><Swords size={34} /><span>VS</span>
-      <div className="fx-stream">{s.fx.slice(-6).map(f => <div key={f.id} className={`fx-shot shot-${f.team} shot-${f.kind}`}>{f.kind === 'especial' ? <Zap size={14} /> : f.kind === 'defender' ? <Shield size={14} /> : <Swords size={14} />}<span>{f.user}</span></div>)}</div>
+import { Shield, Trophy } from "lucide-react";
+import type { BattleState, Team } from "@/lib/games/battle";
+import { BattleScene, type ArenaTheme } from "./battle-scene";
+export function BattleArena({
+  s,
+  theme = "neon",
+  effects = true,
+  skins = { azul: "robô", vermelho: "robô" },
+  remaining = 180,
+}: {
+  s: BattleState;
+  theme?: ArenaTheme;
+  effects?: boolean;
+  skins?: Record<Team, string>;
+  remaining?: number;
+}) {
+  const mvp = [...s.players].sort((a, b) => b.score - a.score)[0];
+  return (
+    <div className="arena-3d">
+      <BattleScene s={s} theme={theme} effects={effects} skins={skins} />
+      <div className="combat-hud">
+        {(["azul", "vermelho"] as const).map((team) => (
+          <div className={`team-hud tag-${team}`} key={team}>
+            <strong>TIME {team.toUpperCase()}</strong>
+            <span>
+              {s.players.filter((p) => p.team === team).length} participantes ·{" "}
+              {s.players.filter((p) => p.team === team).reduce((n, p) => n + p.score, 0)} pontos
+            </span>
+            <progress max={s.maxHp} value={s.hp[team]} />
+            <div>
+              <b>
+                {s.hp[team]} / {s.maxHp}
+              </b>
+              <small>
+                <Shield size={12} /> {s.shield[team]}
+              </small>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="round-clock">
+        <small>ROUND 01</small>
+        <b>
+          {Math.floor(remaining / 60)
+            .toString()
+            .padStart(2, "0")}
+          :
+          {Math.floor(remaining % 60)
+            .toString()
+            .padStart(2, "0")}
+        </b>
+      </div>
+      <div className="arena-bottom">
+        <span>{s.fx.at(-1) ? `${s.fx.at(-1)?.user} · ${s.fx.at(-1)?.kind}` : "EM GUARDA"}</span>
+        <b>
+          {s.players.length}/{s.maxPlayers} NA ARENA
+        </b>
+      </div>
+      {s.winner && (
+        <div className="match-result">
+          <Trophy />
+          <small>VITÓRIA</small>
+          <h2>TIME {s.winner.toUpperCase()}</h2>
+          {mvp && (
+            <p>
+              MVP · {mvp.nickname} · {mvp.score} pontos
+            </p>
+          )}
+        </div>
+      )}
     </div>
-    <Side s={s} team="vermelho" />
-    {s.winner && <div className="arena-winner"><small>VENCEDOR</small><strong className={`win-${s.winner}`}>{label[s.winner]}</strong>{top[0] && <span>MVP: {top[0].nickname} · {top[0].score} de dano</span>}</div>}
-  </div>;
+  );
 }

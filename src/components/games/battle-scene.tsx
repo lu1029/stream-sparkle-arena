@@ -1,122 +1,252 @@
-import { useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Html, Lightformer, Sparkles } from '@react-three/drei';
-import * as THREE from 'three';
-import type { BattleFx, BattleState, Fighter, Team } from '@/lib/games/battle';
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
+import character from "@/assets/models/arena-character.glb.asset.json";
+import { useModel, useScenePalette, surfaceTexture } from "./scene-assets";
+import type { BattleFx, BattleState, Fighter, Team } from "@/lib/games/battle";
+export type ArenaTheme = "neon" | "noite" | "vulcao";
 
-export type ArenaTheme = 'neon' | 'noite' | 'vulcao';
-const THEMES: Record<ArenaTheme, { sky: string; floor: string; line: string; fog: string }> = {
-  neon: { sky: '#05070d', floor: '#0c1220', line: '#b8ff3c', fog: '#05070d' },
-  noite: { sky: '#0a0618', floor: '#151027', line: '#a78bfa', fog: '#0a0618' },
-  vulcao: { sky: '#140505', floor: '#24110c', line: '#ff8c42', fog: '#1a0606' },
-};
-const TEAM_COLOR: Record<Team, string> = { azul: '#3b82f6', vermelho: '#ef4444' };
-const SIDE: Record<Team, number> = { azul: -1, vermelho: 1 };
-const LUNGE = 0.55; // seconds of an attack animation
-
-function floorTexture(base: string, line: string) {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
-  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = line; g.globalAlpha = 0.35; g.lineWidth = 2;
-  for (let i = 0; i <= 512; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
-  g.globalAlpha = 0.08; for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? '#fff' : '#000'; g.fillRect((i * 137) % 512, (i * 271) % 512, 3, 3); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-// Stylized humanoid. Animates from the latest action this team made and from hits it took.
-function Champion({ team, act, hit, shield, scale = 1, label, ko }: { team: Team; act?: BattleFx | undefined; hit?: BattleFx | undefined; shield: number; scale?: number; label?: Fighter; ko: boolean }) {
-  const root = useRef<THREE.Group>(null); const armR = useRef<THREE.Group>(null); const armL = useRef<THREE.Group>(null); const body = useRef<THREE.MeshStandardMaterial>(null);
-  const bubble = useRef<THREE.Mesh>(null);
-  const actAt = useRef({ id: -1, t: -10 }); const hitAt = useRef({ id: -1, t: -10 });
-  const dir = -SIDE[team]; const color = TEAM_COLOR[team];
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (act && act.id !== actAt.current.id) actAt.current = { id: act.id, t };
-    if (hit && hit.id !== hitAt.current.id) hitAt.current = { id: hit.id, t: t + 0.35 };
-    const a = (t - actAt.current.t) / LUNGE; const h = t - hitAt.current.t;
-    const g = root.current; if (!g) return;
-    const attacking = a >= 0 && a < 1 && act?.kind !== 'defender';
-    const push = attacking ? Math.sin(a * Math.PI) * (act?.kind === 'especial' ? 1.6 : 0.9) : 0;
-    const knock = h > 0 && h < 0.4 ? Math.sin((h / 0.4) * Math.PI) * 0.35 : 0;
-    g.position.x = SIDE[team] * 2.4 * scale + dir * push - dir * knock;
-    g.position.y = ko ? -0.1 : Math.abs(Math.sin(t * 3 + SIDE[team])) * 0.06 + (act?.kind === 'especial' && attacking ? Math.sin(a * Math.PI) * 0.8 : 0);
-    g.rotation.z = ko ? dir * -1.3 : -dir * knock * 0.4;
-    g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-    if (act?.kind === 'especial' && attacking) g.rotation.y += a * Math.PI * 2;
-    if (armR.current) armR.current.rotation.x = attacking ? -Math.sin(a * Math.PI) * 2.2 : -0.3 + Math.sin(t * 3) * 0.1;
-    if (armL.current) armL.current.rotation.x = act?.kind === 'defender' && a < 1.5 ? -1.6 : -0.3 + Math.cos(t * 3) * 0.1;
-    if (body.current) body.current.emissiveIntensity = h > 0 && h < 0.25 ? 2.2 : 0.25;
-    if (bubble.current) { bubble.current.visible = shield > 0; bubble.current.scale.setScalar(1 + Math.sin(t * 4) * 0.03); }
+function Robot({
+  player,
+  team,
+  fx,
+  hit,
+  shield,
+  running,
+  skin,
+  position,
+}: {
+  player?: Fighter | undefined;
+  team: Team;
+  fx?: BattleFx | undefined;
+  hit?: BattleFx | undefined;
+  shield: number;
+  running: boolean;
+  skin: string;
+  position: [number, number, number];
+}) {
+  const model = useModel(character.url, skin === "titã" ? 2.5 : 2);
+  const root = useRef<THREE.Group>(null);
+  const palette = useScenePalette();
+  const trigger = useRef({ id: -1, time: -10 });
+  const impact = useRef({ id: -1, time: -10 });
+  const animation = useRef(0);
+  const parts = useMemo(
+    () => ({
+      left: model.getObjectByName("arm-left"),
+      right: model.getObjectByName("arm-right"),
+      legs: [model.getObjectByName("leg-left"), model.getObjectByName("leg-right")],
+    }),
+    [model],
+  );
+  useFrame(({ gl }, dt) => {
+    gl.domElement.dataset["sceneReady"] = "true";
+    if (!running) return;
+    animation.current += Math.min(dt, 0.05);
+    const t = animation.current;
+    if (fx && trigger.current.id !== fx.id && (!player || fx.user === player.nickname))
+      trigger.current = { id: fx.id, time: t };
+    if (hit && hit.id !== impact.current.id) impact.current = { id: hit.id, time: t };
+    const hitWave = Math.max(0, 1 - (t - impact.current.time) / 0.4);
+    const k = (t - trigger.current.time) / 0.7;
+    const action = k >= 0 && k < 1;
+    const wave = action ? Math.sin(k * Math.PI) : 0;
+    if (root.current) {
+      root.current.position.x =
+        position[0] +
+        (team === "azul" ? 1 : -1) * (wave * (fx?.kind === "especial" ? 1.4 : 0.6) - hitWave * 0.3);
+      root.current.position.y =
+        position[1] + Math.abs(Math.sin(t * 3)) * 0.04 + (fx?.kind === "especial" ? wave * 0.7 : 0);
+      root.current.rotation.y =
+        (team === "azul" ? Math.PI / 2 : -Math.PI / 2) +
+        (fx?.kind === "especial" ? wave * Math.PI * 2 : 0);
+    }
+    if (parts.right) parts.right.rotation.x = fx?.kind === "defender" && action ? -1.5 : -wave * 2;
+    if (parts.left) parts.left.rotation.x = fx?.kind === "defender" && action ? -1.5 : wave;
+    parts.legs.forEach((leg, i) => {
+      if (leg) leg.rotation.x = Math.sin(t * 3 + i * Math.PI) * 0.12;
+    });
   });
-  return <group ref={root} scale={scale}>
-    <mesh position={[0, 0.55, 0]} castShadow><cylinderGeometry args={[0.16, 0.18, 0.6, 12]} /><meshStandardMaterial color="#1b1f2a" /></mesh>
-    <mesh position={[0, 1.2, 0]} castShadow><capsuleGeometry args={[0.32, 0.5, 6, 14]} /><meshStandardMaterial ref={body} color={color} emissive={color} emissiveIntensity={0.25} metalness={0.4} roughness={0.35} /></mesh>
-    <mesh position={[0, 1.9, 0]} castShadow><sphereGeometry args={[0.26, 20, 16]} /><meshStandardMaterial color="#f2c9a0" roughness={0.6} /></mesh>
-    <mesh position={[0, 1.95, 0.2]}><boxGeometry args={[0.34, 0.08, 0.1]} /><meshStandardMaterial color="#0b0d12" emissive={color} emissiveIntensity={1.2} /></mesh>
-    <group ref={armR} position={[0, 1.45, 0.42]}><mesh position={[0, -0.3, 0]} castShadow><capsuleGeometry args={[0.09, 0.45, 4, 8]} /><meshStandardMaterial color={color} /></mesh><mesh position={[0, -0.65, 0]}><sphereGeometry args={[0.13, 12, 10]} /><meshStandardMaterial color="#e9eef7" emissive={color} emissiveIntensity={0.6} /></mesh></group>
-    <group ref={armL} position={[0, 1.45, -0.42]}><mesh position={[0, -0.3, 0]} castShadow><capsuleGeometry args={[0.09, 0.45, 4, 8]} /><meshStandardMaterial color={color} /></mesh><mesh position={[0, -0.62, 0]}><boxGeometry args={[0.08, 0.5, 0.42]} /><meshStandardMaterial color="#c0c8d6" metalness={0.8} roughness={0.25} /></mesh></group>
-    <mesh ref={bubble} position={[0, 1.2, 0]}><sphereGeometry args={[1.15, 24, 18]} /><meshStandardMaterial color="#7dd3fc" transparent opacity={0.18} emissive="#7dd3fc" emissiveIntensity={0.6} depthWrite={false} /></mesh>
-    {label && <Html position={[0, 2.55, 0]} center distanceFactor={9} zIndexRange={[10, 0]}><div className={`arena-tag tag-${team}`}>{label.avatar ? <img src={label.avatar} alt="" /> : <span>{label.nickname.slice(0, 2).toUpperCase()}</span>}<b>{label.nickname}</b></div></Html>}
-  </group>;
+  return (
+    <group
+      ref={root}
+      position={position}
+      rotation={[0, team === "azul" ? Math.PI / 2 : -Math.PI / 2, 0]}
+    >
+      <primitive object={model} />
+      <mesh position={[0, 1.1, 0]} visible={shield > 0}>
+        <sphereGeometry args={[1.3, 16, 12]} />
+        <meshStandardMaterial color={palette.blue} transparent opacity={0.18} wireframe />
+      </mesh>
+      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.6, 0.78, 24]} />
+        <meshBasicMaterial color={palette[team === "azul" ? "blue" : "red"]} />
+      </mesh>
+      <Html position={[0, 2.9, 0]} center distanceFactor={10} zIndexRange={[8, 0]}>
+        <div className={`arena-tag tag-${team}`}>
+          {player?.avatar ? (
+            <img src={player.avatar} alt="" />
+          ) : (
+            <span>{player?.nickname.slice(0, 2) ?? (team === "azul" ? "AZ" : "VM")}</span>
+          )}
+          <b>{player?.nickname ?? (team === "azul" ? "AZUL" : "VERMELHO")}</b>
+        </div>
+      </Html>
+    </group>
+  );
 }
-
-// Bolt from the attacker's side to the defender's, then an impact burst.
-function Bolt({ fx, born }: { fx: BattleFx; born: number }) {
-  const ref = useRef<THREE.Mesh>(null); const ring = useRef<THREE.Mesh>(null); const start = useRef<number | null>(null);
-  const from = SIDE[fx.team] * 2; const to = -SIDE[fx.team] * 2.4; const color = fx.kind === 'especial' ? '#facc15' : TEAM_COLOR[fx.team];
-  useFrame(({ clock }) => {
-    if (start.current === null) start.current = clock.elapsedTime + (born > 0 ? 0 : 99);
-    const k = (clock.elapsedTime - start.current) / 0.45;
-    if (ref.current) { ref.current.visible = k >= 0 && k < 1; ref.current.position.set(from + (to - from) * k, 1.4 + Math.sin(k * Math.PI) * 0.6, 0); }
-    if (ring.current) { const r = k - 1; ring.current.visible = r >= 0 && r < 0.6; ring.current.scale.setScalar(0.3 + r * (fx.kind === 'especial' ? 6 : 3)); (ring.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.9 - r * 1.5); }
+function Impact({ fx }: { fx: BattleFx }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const time = useRef(0);
+  const palette = useScenePalette();
+  useFrame((_, dt) => {
+    time.current += Math.min(dt, 0.05);
+    const k = time.current / 0.7;
+    if (mesh.current) {
+      mesh.current.visible = k < 1;
+      mesh.current.position.x = (fx.team === "azul" ? -1 : 1) * (2 - k * 4);
+      mesh.current.scale.setScalar(0.2 + Math.sin(k * Math.PI) * 0.4);
+    }
   });
-  if (fx.kind === 'defender') return null;
-  return <group>
-    <mesh ref={ref} visible={false}><sphereGeometry args={[fx.kind === 'especial' ? 0.42 : 0.2, 16, 12]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
-    <mesh ref={ring} position={[to, 1.3, 0]} rotation={[0, Math.PI / 2, 0]} visible={false}><torusGeometry args={[0.5, 0.06, 8, 32]} /><meshBasicMaterial color={color} transparent toneMapped={false} /></mesh>
-  </group>;
+  if (fx.kind === "defender") return null;
+  return (
+    <mesh ref={mesh} position={[0, 1.1, 0]}>
+      <icosahedronGeometry args={[fx.kind === "especial" ? 0.6 : 0.3, 1]} />
+      <meshBasicMaterial
+        color={fx.kind === "especial" ? palette.gold : palette[fx.team === "azul" ? "blue" : "red"]}
+      />
+    </mesh>
+  );
 }
-
-function Squad({ team, players, act }: { team: Team; players: Fighter[]; act?: BattleFx | undefined }) {
-  const shown = players.slice(0, 8);
-  return <>{shown.map((p, i) => {
-    const row = Math.floor(i / 4); const col = i % 4;
-    const x = SIDE[team] * (4.1 + row * 0.9); const z = (col - 1.5) * 1.1;
-    return <group key={p.user} position={[x, 0, z]}><Champion team={team} act={act?.user === p.nickname ? act : undefined} shield={0} scale={0.45} label={p} ko={false} /></group>;
-  })}</>;
+function Arena({
+  s,
+  theme,
+  effects,
+  skins,
+}: {
+  s: BattleState;
+  theme: ArenaTheme;
+  effects: boolean;
+  skins: Record<Team, string>;
+}) {
+  const p = useScenePalette();
+  const texture = useMemo(() => surfaceTexture(p.floor, p.lime), [p]);
+  useEffect(() => () => texture?.dispose(), [texture]);
+  const color = theme === "noite" ? p.violet : theme === "vulcao" ? p.red : p.lime;
+  return (
+    <>
+      <color attach="background" args={[p.sky]} />
+      <fog attach="fog" args={[p.sky, 22, 55]} />
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[0, 9, 5]} intensity={2.5} castShadow />
+      <Environment resolution={32}>
+        <Lightformer intensity={3} position={[0, 6, 0]} scale={[12, 12, 1]} />
+      </Environment>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[10, 64]} />
+        <meshStandardMaterial map={texture} color={p.floor} roughness={0.7} />
+      </mesh>
+      {[7.8, 9].map((r) => (
+        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[r, r + 0.08, 64]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.06, 14]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      {Array.from({ length: 16 }, (_, i) => {
+        const angle = (i / 16) * Math.PI * 2;
+        return (
+          <mesh
+            key={i}
+            position={[Math.sin(angle) * 10, 0.6, Math.cos(angle) * 10]}
+            rotation={[0, angle, 0]}
+          >
+            <boxGeometry args={[2.5, 1.2, 0.8]} />
+            <meshStandardMaterial color={i < 8 ? p.blue : p.red} metalness={0.5} roughness={0.45} />
+          </mesh>
+        );
+      })}
+      {([-1, 1] as const).map((x) => (
+        <group key={x} position={[x * 6, 0, -5]}>
+          <mesh position={[0, 2.5, 0]}>
+            <boxGeometry args={[0.25, 5, 0.25]} />
+            <meshStandardMaterial color={p.road} />
+          </mesh>
+          <mesh position={[0, 5, 0]}>
+            <boxGeometry args={[2, 0.3, 0.4]} />
+            <meshBasicMaterial color={x < 0 ? p.blue : p.red} />
+          </mesh>
+          <pointLight
+            position={[0, 4, 0]}
+            color={x < 0 ? p.blue : p.red}
+            intensity={35}
+            distance={14}
+          />
+        </group>
+      ))}
+      <Suspense fallback={null}>
+        {(["azul", "vermelho"] as const).map((team) => {
+          const players = s.players.filter((f) => f.team === team);
+          const latest = [...s.fx].reverse().find((f) => f.user === players[0]?.nickname);
+          const hit = [...s.fx].reverse().find((f) => f.team !== team && f.kind !== "defender");
+          return (
+            <group key={team}>
+              <Robot
+                team={team}
+                player={players[0]}
+                fx={latest}
+                hit={hit}
+                shield={s.shield[team]}
+                running={s.phase === "running"}
+                skin={skins[team]}
+                position={[team === "azul" ? -2 : 2, 0, 0]}
+              />
+              {players.slice(1, 25).map((player, i) => (
+                <group key={player.user} scale={0.55}>
+                  <Robot
+                    player={player}
+                    team={team}
+                    fx={[...s.fx].reverse().find((f) => f.user === player.nickname)}
+                    hit={hit}
+                    shield={s.shield[team]}
+                    running={s.phase === "running"}
+                    skin={skins[team]}
+                    position={[
+                      (team === "azul" ? -1 : 1) * (6 + Math.floor(i / 6) * 1.8),
+                      0,
+                      ((i % 6) - 2.5) * 1.8,
+                    ]}
+                  />
+                </group>
+              ))}
+            </group>
+          );
+        })}
+      </Suspense>
+      {effects && s.fx.slice(-4).map((fx) => <Impact key={fx.id} fx={fx} />)}
+      <OrbitControls
+        enablePan={false}
+        enableZoom={false}
+        minPolarAngle={0.6}
+        maxPolarAngle={1.3}
+        target={[0, 1, 0]}
+      />
+    </>
+  );
 }
-
-function Stands({ theme }: { theme: ArenaTheme }) {
-  const seats = useMemo(() => Array.from({ length: 48 }, (_, i) => ({ a: (i / 48) * Math.PI * 2, h: 0.4 + ((i * 7) % 5) * 0.12 })), []);
-  return <group>
-    {seats.map((s, i) => <mesh key={i} position={[Math.cos(s.a) * 11, s.h / 2 + 0.6, Math.sin(s.a) * 7.5 - 1]}><boxGeometry args={[1.1, s.h + 1.2, 0.8]} /><meshStandardMaterial color={Math.cos(s.a) < 0 ? '#1e3a8a' : '#7f1d1d'} emissive={Math.cos(s.a) < 0 ? '#1d4ed8' : '#b91c1c'} emissiveIntensity={0.15 + (i % 3) * 0.1} /></mesh>)}
-    {[-1, 1].map(x => <group key={x} position={[x * 7, 0, -4]}><mesh position={[0, 2.5, 0]}><cylinderGeometry args={[0.18, 0.25, 5, 10]} /><meshStandardMaterial color="#20232c" metalness={0.7} /></mesh><mesh position={[0, 5.1, 0]}><sphereGeometry args={[0.35, 16, 12]} /><meshBasicMaterial color={THEMES[theme].line} toneMapped={false} /></mesh><pointLight position={[0, 5, 0]} intensity={18} distance={14} color={THEMES[theme].line} /></group>)}
-  </group>;
-}
-
-export function BattleScene({ s, theme, effects }: { s: BattleState; theme: ArenaTheme; effects: boolean }) {
-  const th = THEMES[theme];
-  const tex = useMemo(() => (typeof document === 'undefined' ? null : floorTexture(th.floor, th.line)), [th.floor, th.line]);
-  const last = (team: Team) => [...s.fx].reverse().find(f => f.team === team);
-  const hitOn = (team: Team) => [...s.fx].reverse().find(f => f.team !== team && f.kind !== 'defender');
-  const mvp = (team: Team) => [...s.players].filter(p => p.team === team).sort((a, b) => b.score - a.score)[0];
-  const mountSeq = useRef(s.seq);
-  return <Canvas shadows camera={{ position: [0, 4.2, 10], fov: 45 }} dpr={[1, 1.75]} onCreated={({ gl }) => gl.domElement.parentElement?.parentElement?.setAttribute('data-scene-ready', 'true')}>
-    <color attach="background" args={[th.sky]} /><fog attach="fog" args={[th.fog, 12, 28]} />
-    <ambientLight intensity={0.35} />
-    <directionalLight position={[4, 8, 6]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
-    <pointLight position={[-4, 3, 2]} color={TEAM_COLOR.azul} intensity={25} distance={10} />
-    <pointLight position={[4, 3, 2]} color={TEAM_COLOR.vermelho} intensity={25} distance={10} />
-    <Environment resolution={64}><Lightformer intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} /><Lightformer intensity={1} color="#88aaff" position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[20, 1, 1]} /></Environment>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[9, 64]} /><meshStandardMaterial map={tex} roughness={0.7} metalness={0.2} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}><ringGeometry args={[8.8, 9, 64]} /><meshBasicMaterial color={th.line} toneMapped={false} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[0.06, 12]} /><meshBasicMaterial color={th.line} toneMapped={false} /></mesh>
-    <Stands theme={theme} />
-    <Champion team="azul" act={last('azul')} hit={hitOn('azul')} shield={s.shield.azul} ko={s.winner === 'vermelho'} {...(mvp('azul') ? { label: mvp('azul') } : {})} />
-    <Champion team="vermelho" act={last('vermelho')} hit={hitOn('vermelho')} shield={s.shield.vermelho} ko={s.winner === 'azul'} {...(mvp('vermelho') ? { label: mvp('vermelho') } : {})} />
-    <Squad team="azul" players={s.players.filter(p => p.team === 'azul').slice(1)} act={last('azul')} />
-    <Squad team="vermelho" players={s.players.filter(p => p.team === 'vermelho').slice(1)} act={last('vermelho')} />
-    {s.fx.slice(-6).map(f => <Bolt key={f.id} fx={f} born={f.id > mountSeq.current ? 1 : 0} />)}
-    {effects && <Sparkles count={70} scale={[16, 6, 10]} position={[0, 3, 0]} size={3} speed={0.4} color={th.line} />}
-  </Canvas>;
+export function BattleScene(props: {
+  s: BattleState;
+  theme: ArenaTheme;
+  effects: boolean;
+  skins: Record<Team, string>;
+}) {
+  return (
+    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 7, 14], fov: 48 }}>
+      <Arena {...props} />
+    </Canvas>
+  );
 }
