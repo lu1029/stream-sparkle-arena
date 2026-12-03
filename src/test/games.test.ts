@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Cooldowns, normalizeTikfinity, parseCommand } from '@/lib/chat-hub';
-import { BATTLE_HP, battleCommand, newBattle } from '@/lib/games/battle';
+import { BATTLE_HP, battleCommand, battleTimeout, newBattle } from '@/lib/games/battle';
 import { newRace, raceCommand, raceTick, ranking } from '@/lib/games/race';
 
 const a = { user: 'ana', nickname: 'Ana' }, b = { user: 'bia', nickname: 'Bia' };
@@ -62,5 +62,19 @@ describe('Corrida dos Espectadores', () => {
     expect(s.runners[0]!.progress).toBeGreaterThan(s.runners[1]!.progress);
     for (let i = 0; i < 400 && s.phase === 'running'; i++) s = raceTick(s, 0.5, () => 0.5);
     expect(s.phase).toBe('ended'); expect(ranking(s)[0]?.user).toBe('ana');
+  });
+});
+
+describe('battle config', () => {
+  const a = { user: 'a', nickname: 'A' }; const b = { user: 'b', nickname: 'B' };
+  it('stops joining at the player cap', () => {
+    const s = battleCommand(battleCommand(newBattle(500, 1), a, 'azul'), b, 'vermelho');
+    expect(s.players).toHaveLength(1);
+  });
+  it('gives the round to the team with more life when time runs out', () => {
+    let s = battleCommand(battleCommand(newBattle(500), a, 'azul'), b, 'vermelho');
+    s = battleCommand({ ...s, phase: 'running' }, a, 'atacar', 0);
+    const end = battleTimeout(s);
+    expect(end.phase).toBe('ended'); expect(end.winner).toBe('azul'); expect(s.hp.vermelho).toBe(488);
   });
 });
