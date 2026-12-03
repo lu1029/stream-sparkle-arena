@@ -461,3 +461,11 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 .insight-output h3 { color: var(--primary); font-weight: 600; font-size: 15px; margin-top: 10px; }
 .insight-output .insight-item { padding-left: 10px; border-left: 2px solid color-mix(in oklab, var(--primary) 40%, transparent); margin: 4px 0; }
 @media (max-width: 980px) { .studio-grid { grid-template-columns: minmax(0,1fr); padding: 0 16px 20px; } .studio-chat { grid-row: auto; } .studio-ai { grid-column: auto; } }
+
+.stage-chat { position: absolute; left: 450px; top: 1245px; width: 570px; height: 205px; z-index: 3; padding: 14px 20px; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; background: color-mix(in oklab, var(--primary) 8%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent); backdrop-filter: blur(10px); color: var(--broadcast-ink); }
+.stage-chat-head { position: absolute; top: 12px; left: 20px; right: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: var(--primary); }
+.stage-chat-head svg { width: 20px; height: 20px; }
+.stage-chat-head small { margin-left: auto; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
+.stage-chat-line { font-size: 21px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: fx-enter .4s ease both; }
+.stage-chat-line b { color: var(--primary); margin-right: 6px; }
+.stage-chat-empty { font-size: 20px; color: var(--muted-foreground); }
