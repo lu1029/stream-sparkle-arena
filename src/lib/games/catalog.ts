@@ -1,0 +1,14 @@
+export type GameDef = { id: string; n: number; name: string; tagline: string; howTo: string; commands: string[]; players: string; ready: boolean; tone: string };
+// Add a game by appending here and registering its module in games-hub.
+export const games: GameDef[] = [
+  { id: 'batalha', n: 1, name: 'Arena de Batalha', tagline: 'Time Azul contra Time Vermelho até a última gota de vida.', howTo: 'Escolha um time no chat e ataque junto com sua equipe.', commands: ['!azul', '!vermelho', '!atacar', '!defender', '!especial'], players: 'Ilimitado', ready: true, tone: 'blue' },
+  { id: 'corrida', n: 4, name: 'Corrida dos Espectadores', tagline: 'Os espectadores são os corredores. Quem cruza primeiro?', howTo: 'Digite !correr para entrar e use os comandos para ganhar velocidade.', commands: ['!correr', '!acelerar', '!pular', '!turbo', '!esquerda', '!direita'], players: 'Até 12', ready: true, tone: 'green' },
+  { id: 'duelo', n: 2, name: 'Duelo de Equipes', tagline: 'Várias equipes, vidas e classificação.', howTo: 'Entre com !entrar e escolha sua equipe.', commands: ['!entrar', '!azul', '!vermelho'], players: 'Configurável', ready: false, tone: 'purple' },
+  { id: 'luta', n: 3, name: 'Arena de Luta', tagline: 'Luta arcade 1x1 com fila de desafiantes.', howTo: 'Entre na fila com !lutar.', commands: ['!lutar', '!soco', '!chute', '!defender', '!especial'], players: '2 por luta', ready: false, tone: 'red' },
+  { id: 'maluca', n: 5, name: 'Corrida Maluca', tagline: 'Karts, motos e foguetes numa pista caótica.', howTo: 'Escolha seu veículo pelo chat.', commands: ['!kart', '!moto', '!foguete'], players: 'Até 12', ready: false, tone: 'yellow' },
+  { id: 'sobrevivencia', n: 6, name: 'Sobrevivência', tagline: 'Resista às rodadas de eliminação.', howTo: 'Entre com !entrar e desvie com os comandos.', commands: ['!entrar', '!desviar'], players: 'Ilimitado', ready: false, tone: 'green' },
+  { id: 'chuva', n: 7, name: 'Chuva de Presentes', tagline: 'Presentes caem do céu para quem pegar.', howTo: 'Use !pegar quando a chuva começar.', commands: ['!pegar'], players: 'Ilimitado', ready: false, tone: 'pink' },
+  { id: 'roleta', n: 8, name: 'Roleta de Participação', tagline: 'Sorteio na roleta entre quem participou.', howTo: 'Digite !roleta para entrar no sorteio.', commands: ['!roleta'], players: 'Ilimitado', ready: false, tone: 'yellow' },
+  { id: 'quiz', n: 9, name: 'Quiz do Chat', tagline: 'Perguntas rápidas, pontos para quem acertar.', howTo: 'Responda com !a, !b, !c ou !d.', commands: ['!a', '!b', '!c', '!d'], players: 'Ilimitado', ready: false, tone: 'blue' },
+  { id: 'desafio', n: 10, name: 'Escolha o Próximo Desafio', tagline: 'O chat vota no que acontece agora.', howTo: 'Vote com !1, !2 ou !3.', commands: ['!1', '!2', '!3'], players: 'Ilimitado', ready: false, tone: 'purple' },
+];
