@@ -24,7 +24,7 @@ function floorTexture(base: string, line: string) {
 }
 
 // Stylized humanoid. Animates from the latest action this team made and from hits it took.
-function Champion({ team, act, hit, shield, scale = 1, label, ko }: { team: Team; act?: BattleFx; hit?: BattleFx; shield: number; scale?: number; label?: Fighter; ko: boolean }) {
+function Champion({ team, act, hit, shield, scale = 1, label, ko }: { team: Team; act?: BattleFx | undefined; hit?: BattleFx | undefined; shield: number; scale?: number; label?: Fighter; ko: boolean }) {
   const root = useRef<THREE.Group>(null); const armR = useRef<THREE.Group>(null); const armL = useRef<THREE.Group>(null); const body = useRef<THREE.MeshStandardMaterial>(null);
   const bubble = useRef<THREE.Mesh>(null);
   const actAt = useRef({ id: -1, t: -10 }); const hitAt = useRef({ id: -1, t: -10 });
@@ -77,7 +77,7 @@ function Bolt({ fx, born }: { fx: BattleFx; born: number }) {
   </group>;
 }
 
-function Squad({ team, players, act }: { team: Team; players: Fighter[]; act?: BattleFx }) {
+function Squad({ team, players, act }: { team: Team; players: Fighter[]; act?: BattleFx | undefined }) {
   const shown = players.slice(0, 8);
   return <>{shown.map((p, i) => {
     const row = Math.floor(i / 4); const col = i % 4;
