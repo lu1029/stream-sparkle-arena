@@ -19,6 +19,13 @@ describe("batalha 1x1", () => {
     expect(s.hp.vermelho).toBe(1000 - CHAT_DAMAGE - 10);
   });
 });
+describe("chat inicia a batalha", () => {
+  it("no lobby, comentar azul já começa e tira vida do vermelho", () => {
+    const s = battleChat(newBattle(), v("x"), "azul");
+    expect(s.phase).toBe("running");
+    expect(s.hp.vermelho).toBe(1000 - CHAT_DAMAGE);
+  });
+});
 describe("corrida", () => {
   it("12 primeiros comentários entram e iniciam", () => {
     let s = newRace();

@@ -145,7 +145,8 @@ export function GamesHub({
   useEffect(() => {
     if (phase !== "countdown") return;
     const id = window.setTimeout(() => {
-      if (count <= 1) {
+      if (count <= 0) setCount(3);
+      else if (count <= 1) {
         if (active === "corrida") setRace((r) => ({ ...r, phase: "running" }));
         else setBattle((b) => ({ ...b, phase: "running" }));
         setCount(0);
@@ -154,14 +155,15 @@ export function GamesHub({
     return () => window.clearTimeout(id);
   }, [count, phase, active]);
   useEffect(() => {
-    if (phase !== "running") return;
+    const raceLobby = active === "corrida" && phase === "lobby" && race.runners.length > 0;
+    if (phase !== "running" && !raceLobby) return;
     const id = window.setInterval(() => {
       if (clean && mirroredUntil.current > Date.now()) return;
       if (active === "corrida") setRace((r) => raceTick(r, 0.1));
       else setRemaining((t) => Math.max(0, t - 0.1));
     }, 100);
     return () => window.clearInterval(id);
-  }, [phase, active, clean]);
+  }, [phase, active, clean, race.runners.length > 0]);
   useEffect(() => {
     if (active === "batalha" && remaining === 0 && battle.phase === "running")
       setBattle(battleTimeout);
@@ -225,10 +227,9 @@ export function GamesHub({
     if (!clean) channel.current?.postMessage({ type: "snapshot", snapshot: current.current });
   }, [clean, active, battle, race, remaining, theme, effects, skins, count]);
   useEffect(() => {
-    if (clean) hub.connect(initialEndpoint, initialSource);
-    return () => {
-      if (clean) hub.disconnect();
-    };
+    // Connect to the live chat as soon as the page opens; the hook keeps retrying.
+    hub.connect(initialEndpoint, initialSource);
+    return () => hub.disconnect();
   }, [clean, hub.connect, hub.disconnect, initialEndpoint, initialSource]);
   useEffect(() => {
     if (clean && mirroredUntil.current > Date.now()) return;

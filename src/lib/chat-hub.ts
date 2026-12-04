@@ -30,8 +30,8 @@ export function normalizeTikfinity(raw: unknown, now = Date.now()): ChatEvent | 
   if (!msg.data || (msg.event !== "chat" && msg.event !== "gift")) return null;
   const d = msg.data;
   const user =
-    typeof d["userId"] === "string"
-      ? d["userId"]
+    typeof d["userId"] === "string" || typeof d["userId"] === "number"
+      ? String(d["userId"])
       : typeof d["uniqueId"] === "string"
         ? d["uniqueId"]
         : "";

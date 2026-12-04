@@ -45,6 +45,8 @@ function strike(s: BattleState, ev: Viewer, team: Team, dmg: number, kind: Battl
 export function battleChat(s: BattleState, ev: Viewer, text: string): BattleState {
   const team = teamFromText(text);
   if (!team || s.phase === "ended") return s;
+  // In the lobby, the first color comment starts the match and already hits.
+  if (s.phase === "lobby" || s.phase === "countdown") s = { ...s, phase: "running" };
   if (s.phase !== "running") {
     if (s.players.some((p) => p.user === ev.user && p.team === team)) return s;
     return {
