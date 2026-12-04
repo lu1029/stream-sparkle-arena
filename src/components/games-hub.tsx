@@ -157,10 +157,15 @@ export function GamesHub({
   useEffect(() => {
     const raceLobby = active === "corrida" && phase === "lobby" && race.runners.length > 0;
     if (phase !== "running" && !raceLobby) return;
+    let last = performance.now();
     const id = window.setInterval(() => {
+      // Advance by real elapsed time so a busy 3D frame never slows the clock.
+      const now = performance.now();
+      const dt = Math.min(5, (now - last) / 1000);
+      last = now;
       if (clean && mirroredUntil.current > Date.now()) return;
-      if (active === "corrida") setRace((r) => raceTick(r, 0.1));
-      else setRemaining((t) => Math.max(0, t - 0.1));
+      if (active === "corrida") setRace((r) => raceTick(r, dt));
+      else setRemaining((t) => Math.max(0, t - dt));
     }, 100);
     return () => window.clearInterval(id);
   }, [phase, active, clean, race.runners.length > 0]);
