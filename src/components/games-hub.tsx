@@ -22,6 +22,7 @@ import { LiveSidebar } from "./live-sidebar";
 import { BattleArena } from "./games/battle-arena";
 import { RaceTrack } from "./games/race-track";
 import { useChatHub } from "@/hooks/use-chat-hub";
+import { useLiveRecorder } from "@/hooks/use-live-recorder";
 import { Cooldowns, type ChatEvent } from "@/lib/chat-hub";
 import { games } from "@/lib/games/catalog";
 import { battleChat, battleGift, battleTimeout, newBattle, type Team, type Phase } from "@/lib/games/battle";
@@ -92,6 +93,8 @@ export function GamesHub({
   const gifts = useRef({ enabled: giftsEnabled, action: giftAction });
   gifts.current = { enabled: giftsEnabled, action: giftAction };
   const cooldown = useRef(new Cooldowns(1200));
+  const recorder = useLiveRecorder(!clean);
+  const recordingMatch = useRef(false);
   const current = useRef<Snapshot>({
     active,
     battle,
@@ -107,6 +110,7 @@ export function GamesHub({
   const onEvent = useCallback(
     (e: ChatEvent) => {
       if (clean && mirroredUntil.current > Date.now()) return;
+      recorder.record(e);
       const user = `${e.platform}:${e.user}`;
       const event = { ...e, user };
       const race = current.current.active === "corrida";
@@ -119,11 +123,27 @@ export function GamesHub({
       if (race) setRace((r) => raceChat(r, event));
       else if (cooldown.current.allow(user, e.at)) setBattle((b) => battleChat(b, event, e.text));
     },
-    [clean],
+    [clean, recorder.record],
   );
   const hub = useChatHub(onEvent);
   const phase = active === "corrida" ? race.phase : battle.phase;
   const players = active === "corrida" ? race.runners.length : battle.players.length;
+  const resultName = active === "corrida"
+    ? ranking(race)[0]?.nickname ?? "Sem vencedor"
+    : battle.winner
+      ? `Time ${battle.winner}`
+      : "Partida encerrada";
+  useEffect(() => {
+    if (clean) return;
+    if (phase === "running" && !recordingMatch.current) {
+      recordingMatch.current = true;
+      void recorder.begin(active === "corrida" ? "corrida" : "batalha", players);
+    }
+    if (phase === "ended" && recordingMatch.current) {
+      recordingMatch.current = false;
+      void recorder.finish(resultName, players);
+    }
+  }, [clean, phase, active, players, resultName, recorder.begin, recorder.finish]);
   const setPhase = (next: Phase) => {
     if (active === "corrida") setRace((r) => ({ ...r, phase: next }));
     else setBattle((b) => ({ ...b, phase: next }));
@@ -716,6 +736,12 @@ export function GamesHub({
                 )}
               </Button>
             </details>
+            <section className="desk-section">
+              <h3>Histórico automático</h3>
+              <small>{recorder.signedIn ? `${recorder.savedEvents} eventos salvos nesta sessão` : "Entre na página Histórico para ativar o salvamento privado."}</small>
+              {recorder.error && <small role="alert">{recorder.error}</small>}
+              <Button asChild variant="outline" size="sm"><a href="/historico">Abrir histórico</a></Button>
+            </section>
             <section className="desk-section">
               <h3>Eventos e chat</h3>
               <div className="desk-feed" aria-live="polite">

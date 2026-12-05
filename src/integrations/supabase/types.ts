@@ -14,7 +14,106 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      live_events: {
+        Row: {
+          created_at: string
+          gift_count: number | null
+          gift_name: string | null
+          id: string
+          is_test: boolean
+          kind: string
+          match_id: string | null
+          nickname: string
+          occurred_at: string
+          platform: string
+          provider_event_id: string
+          text: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          gift_count?: number | null
+          gift_name?: string | null
+          id?: string
+          is_test?: boolean
+          kind: string
+          match_id?: string | null
+          nickname: string
+          occurred_at: string
+          platform: string
+          provider_event_id: string
+          text?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gift_count?: number | null
+          gift_name?: string | null
+          id?: string
+          is_test?: boolean
+          kind?: string
+          match_id?: string | null
+          nickname?: string
+          occurred_at?: string
+          platform?: string
+          provider_event_id?: string
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "live_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_matches: {
+        Row: {
+          created_at: string
+          details: NonNullable<Json>
+          ended_at: string | null
+          game: string
+          id: string
+          participants: number
+          started_at: string
+          status: string
+          updated_at: string
+          user_id: string
+          winner: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: NonNullable<Json>
+          ended_at?: string | null
+          game: string
+          id?: string
+          participants?: number
+          started_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          winner?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: NonNullable<Json>
+          ended_at?: string | null
+          game?: string
+          id?: string
+          participants?: number
+          started_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { battleChat, battleGift, battleTimeout, newBattle, teamFromText, CHAT_DAMAGE } from "@/lib/games/battle";
 import { newRace, raceChat, raceGift, raceTick } from "@/lib/games/race";
+import { normalizeTikfinity } from "@/lib/chat-hub";
+import { formatEventsForAI, toLiveEventInput } from "@/lib/live-history";
 const v = (n: string) => ({ user: n, nickname: n });
 describe("batalha 1x1", () => {
   it("comentar a cor ataca o outro lado", () => {
@@ -41,5 +43,22 @@ describe("corrida", () => {
   it("1 rosa avança 10 metros", () => {
     const s = raceGift({ ...raceChat(newRace(), v("a")), phase: "running" }, v("a"), { name: "Rosa", count: 1 });
     expect(s.runners[0]?.progress).toBeCloseTo(0.01);
+  });
+});
+describe("integração e histórico do TikFinity", () => {
+  it("aceita ID numérico e preserva o ID da mensagem para evitar duplicatas", () => {
+    const event = normalizeTikfinity({ event: "chat", data: { userId: 12345, nickname: "Ana", comment: "azul", msgId: "msg-1" } });
+    expect(event?.user).toBe("12345");
+    expect(event?.id).toBe("msg-1");
+    expect(event?.text).toBe("azul");
+  });
+  it("marca simulados como teste e guarda presentes com quantidade", () => {
+    const event = normalizeTikfinity({ event: "gift", data: { uniqueId: "ana", nickname: "Ana", giftName: "Rosa", repeatCount: 3, msgId: "gift-1" } });
+    expect(event).not.toBeNull();
+    const saved = toLiveEventInput({ ...event!, platform: "simulador" });
+    expect(saved.isTest).toBe(true);
+    expect(saved.kind).toBe("gift");
+    expect(saved.giftCount).toBe(3);
+    expect(formatEventsForAI([{ ...saved, id: "row-1", matchId: null }])).toContain("Ana [TESTE] enviou Rosa x3");
   });
 });

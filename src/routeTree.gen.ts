@@ -10,10 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AoVivoRouteImport } from './routes/ao-vivo'
+import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as JogosRouteImport } from './routes/jogos'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as TransmissaoJogosRouteImport } from './routes/transmissao-jogos'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as ApiLiveInsightsRouteImport } from './routes/api/live-insights'
 
 const IndexRoute = IndexRouteImport.update({
@@ -21,9 +24,18 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AoVivoRoute = AoVivoRouteImport.update({
   id: '/ao-vivo',
   path: '/ao-vivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JogosRoute = JogosRouteImport.update({
@@ -41,6 +53,11 @@ const TransmissaoJogosRoute = TransmissaoJogosRouteImport.update({
   path: '/transmissao-jogos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiLiveInsightsRoute = ApiLiveInsightsRouteImport.update({
   id: '/api/live-insights',
   path: '/api/live-insights',
@@ -50,26 +67,33 @@ const ApiLiveInsightsRoute = ApiLiveInsightsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ao-vivo': typeof AoVivoRoute
+  '/entrar': typeof EntrarRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ao-vivo': typeof AoVivoRoute
+  '/entrar': typeof EntrarRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ao-vivo': typeof AoVivoRoute
+  '/entrar': typeof EntrarRoute
   '/jogos': typeof JogosRoute
   '/painel': typeof PainelRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
 export interface FileRouteTypes {
@@ -77,31 +101,40 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ao-vivo'
+    | '/entrar'
     | '/jogos'
     | '/painel'
     | '/transmissao-jogos'
+    | '/historico'
     | '/api/live-insights'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ao-vivo'
+    | '/entrar'
     | '/jogos'
     | '/painel'
     | '/transmissao-jogos'
+    | '/historico'
     | '/api/live-insights'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/ao-vivo'
+    | '/entrar'
     | '/jogos'
     | '/painel'
     | '/transmissao-jogos'
+    | '/_authenticated/historico'
     | '/api/live-insights'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AoVivoRoute: typeof AoVivoRoute
+  EntrarRoute: typeof EntrarRoute
   JogosRoute: typeof JogosRoute
   PainelRoute: typeof PainelRoute
   TransmissaoJogosRoute: typeof TransmissaoJogosRoute
@@ -117,11 +150,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ao-vivo': {
       id: '/ao-vivo'
       path: '/ao-vivo'
       fullPath: '/ao-vivo'
       preLoaderRoute: typeof AoVivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jogos': {
@@ -145,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransmissaoJogosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/live-insights': {
       id: '/api/live-insights'
       path: '/api/live-insights'
@@ -155,9 +209,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AoVivoRoute: AoVivoRoute,
+  EntrarRoute: EntrarRoute,
   JogosRoute: JogosRoute,
   PainelRoute: PainelRoute,
   TransmissaoJogosRoute: TransmissaoJogosRoute,

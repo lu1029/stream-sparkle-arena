@@ -23,3 +23,10 @@
 - [x] Biblioteca visual, transmissão limpa e integração Streamer.bot.
 - [x] Validar computador/celular e salvar alterações.
 - [ ] Confirmar eventos de live real e OBS — depende do TikFinity/Streamer.bot e OBS no computador do streamer.
+
+## Histórico e IA da live
+- [ ] Salvar partidas, resultados e eventos recebidos em uma área privada.
+- [ ] Criar consulta de partidas e eventos por resultado.
+- [ ] Verificar Batalha e Corrida com mensagens simuladas do TikFinity e corrigir integrações.
+- [ ] Gerar resumo e sugestões de engajamento no Estúdio a partir dos eventos salvos.
+- [ ] Validar o fluxo completo com um usuário de teste.
