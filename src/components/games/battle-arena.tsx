@@ -56,6 +56,15 @@ export function BattleArena({
             .padStart(2, "0")}
         </b>
       </div>
+      {s.duel && <div className="duel-shortcuts">
+        <div className="tag-azul"><b>{s.duel.config.commands.azul} / 13</b><span>-{s.duel.config.chatDamage} HP</span></div>
+        <div><b>ROSA</b><span>-20 HP</span></div><div><b>DONUT</b><span>-100 HP</span></div><div><b>CORAÇÃO / GALÁXIA</b><span>-200 HP</span></div>
+        <div className="tag-vermelho"><b>{s.duel.config.commands.vermelho} / 22</b><span>-{s.duel.config.chatDamage} HP</span></div>
+      </div>}
+      {s.duel && s.fx.at(-1)?.damage ? <div key={s.fx.at(-1)?.id} className={`duel-impact tag-${s.fx.at(-1)?.team}`}>
+        {s.fx.at(-1)?.avatar ? <img src={s.fx.at(-1)?.avatar} alt="" /> : <span>{s.fx.at(-1)?.user.slice(0, 2).toUpperCase()}</span>}
+        <b>@{s.fx.at(-1)?.user}</b><strong>-{s.fx.at(-1)?.damage}</strong><small>{s.fx.at(-1)?.gift ?? "GOLPE"}</small>
+      </div> : null}
       <div className="arena-bottom">
         <span>{s.fx.at(-1) ? `${s.fx.at(-1)?.user} · ${s.fx.at(-1)?.kind}` : "EM GUARDA"}</span>
         <b>

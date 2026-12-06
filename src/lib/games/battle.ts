@@ -5,7 +5,7 @@ export type Team = "azul" | "vermelho";
 export type Winner = Team | "empate";
 export type Phase = "lobby" | "countdown" | "running" | "paused" | "ended";
 export type Fighter = { user: string; nickname: string; avatar?: string; team: Team; score: number };
-export type BattleFx = { id: number; team: Team; kind: "atacar" | "defender" | "especial"; user: string };
+export type BattleFx = { id: number; team: Team; kind: "atacar" | "defender" | "especial"; user: string; damage?: number; avatar?: string; gift?: string };
 export type BattleState = { phase: Phase; hp: Record<Team, number>; shield: Record<Team, number>; players: Fighter[]; winner: Winner | null; fx: BattleFx[]; seq: number; specials: Record<string, number>; maxHp: number; maxPlayers: number; duel?: DuelRound };
 type Viewer = { user: string; nickname: string; avatar?: string };
 

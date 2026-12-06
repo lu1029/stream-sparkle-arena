@@ -4,7 +4,7 @@ import { GamesHub } from "@/components/games-hub";
 export const Route = createFileRoute("/transmissao-jogos")({
   ssr: false,
   validateSearch: z.object({
-    jogo: z.enum(["batalha", "corrida", "presidentes"]).optional(),
+    jogo: z.enum(["batalha", "corrida", "presidentes", "palavra", "mira"]).optional(),
     formato: z.enum(["pc", "celular"]).optional(),
     zoom: z.enum(["distante", "normal", "proximo", "muito-proximo"]).optional(),
     ajustes: z.string().max(4000).optional(),

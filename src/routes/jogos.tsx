@@ -8,7 +8,7 @@ export const Route = createFileRoute("/jogos")({
       { title: "LiveScope — Jogos interativos" },
       {
         name: "description",
-        content: "Arena de Batalha e Corrida dos Espectadores controladas pelo chat da live.",
+        content: "Duelos, corrida, palavras e eliminação controlados pelo chat da live.",
       },
       { property: "og:title", content: "LiveScope — Jogos interativos" },
       { property: "og:description", content: "Jogos da live controlados por comandos do chat." },

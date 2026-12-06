@@ -126,5 +126,15 @@ export function useChatHub(onEvent: (e: ChatEvent) => void) {
     },
     [push],
   );
-  return { status, error, feed, connect, disconnect, simulate };
+  const simulateGift = useCallback(
+    (nickname: string, name: string, count = 1) => {
+      const user = nickname.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") || "visitante";
+      push({
+        id: crypto.randomUUID(), user, nickname, platform: "simulador",
+        text: `${name} × ${count}`, at: Date.now(), gift: { name, count: Math.max(1, Math.round(count)) },
+      });
+    },
+    [push],
+  );
+  return { status, error, feed, connect, disconnect, simulate, simulateGift };
 }

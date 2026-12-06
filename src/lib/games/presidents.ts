@@ -8,7 +8,7 @@ export type PresidentConfig = {
 export const DEFAULT_PRESIDENTS: PresidentConfig = {
   names: { azul: "Lula", vermelho: "Bolsonaro" },
   commands: { azul: "!lula", vermelho: "!bolsonaro", attack: "!atacar", defend: "!defender", special: "!especial" },
-  hp: 1000, chatDamage: 10, giftDamage: 40, attackSpeed: 1, cooldownMs: 800, rounds: 3, sounds: false,
+  hp: 1000, chatDamage: 5, giftDamage: 20, attackSpeed: 1, cooldownMs: 800, rounds: 3, sounds: false,
 };
 export type DuelRound = {
   config: PresidentConfig; round: number; wins: Record<Team, number>; elapsed: number;
@@ -54,7 +54,7 @@ function act(s: BattleState, ev: Viewer, team: Team, kind: "atacar" | "defender"
     : { ...s.shield, [foe]: s.shield[foe] - absorbed };
   const next: BattleState = { ...s, phase: "running", players, shield,
     hp: kind === "defender" ? s.hp : { ...s.hp, [foe]: Math.max(0, s.hp[foe] - damage + absorbed) },
-    seq: s.seq + 1, fx: [...s.fx.slice(-12), { id: s.seq + 1, team, kind, user: ev.nickname }],
+    seq: s.seq + 1, fx: [...s.fx.slice(-12), { id: s.seq + 1, team, kind, user: ev.nickname, damage, ...(ev.avatar ? { avatar: ev.avatar } : {}) }],
     duel: { ...d, lastAttack: { ...d.lastAttack, [ev.user]: now } } };
   return next.hp[foe] === 0 ? closeRound(next, team) : next;
 }
@@ -63,7 +63,7 @@ export function presidentsChat(s: BattleState, ev: Viewer, text: string, now: nu
   if (!d) return s;
   const t = norm(text.trim());
   const cmd = d.config.commands;
-  const picked = t === norm(cmd.azul) ? "azul" : t === norm(cmd.vermelho) ? "vermelho" : null;
+  const picked = t === norm(cmd.azul) || t === "13" ? "azul" : t === norm(cmd.vermelho) || t === "22" ? "vermelho" : null;
   const team = picked ?? s.players.find(p => p.user === ev.user)?.team;
   if (!team) return s;
   if (picked || t === norm(cmd.attack) || t === "!soco" || t === "!chute")
@@ -74,6 +74,14 @@ export function presidentsChat(s: BattleState, ev: Viewer, text: string, now: nu
 }
 export function presidentsGift(s: BattleState, ev: Viewer, gift: GiftInput, now: number): BattleState {
   const team = s.players.find(p => p.user === ev.user)?.team;
-  if (!s.duel || !team || s.phase !== "running") return s;
-  return act(s, ev, team, "especial", s.duel.config.giftDamage * Math.max(1, Math.min(1000, gift.count ?? 1)), now);
+  if (!s.duel || !team || (s.phase !== "running" && s.phase !== "lobby" && s.phase !== "countdown")) return s;
+  const name = norm(gift.name);
+  const unit = name.includes("rosa") || name.includes("rose") ? 20
+    : name.includes("donut") || name.includes("doughnut") || name.includes("rosquinha") ? 100
+      : name.includes("coracao") || name.includes("heart") || name.includes("galax") ? 200
+        : s.duel.config.giftDamage;
+  const next = act(s, ev, team, "especial", unit * Math.max(1, Math.min(1000, gift.count ?? 1)), now);
+  const last = next.fx.at(-1);
+  if (last && last.user === ev.nickname) return { ...next, fx: [...next.fx.slice(0, -1), { ...last, gift: gift.name }] };
+  return next;
 }
