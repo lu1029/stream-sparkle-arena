@@ -14,6 +14,7 @@ export type Guess = {
   word: string;
   distance: number;
   at: number;
+  isHint?: boolean;
 };
 export type WordState = {
   phase: Phase;
@@ -85,14 +86,24 @@ export function wordChat(s: WordState, ev: Viewer, text: string, now = Date.now(
   return { ...s, phase: distance === 1 ? "ended" : "running", guesses, total: s.total + 1, viewers: s.viewers.includes(ev.user) ? s.viewers : [...s.viewers, ev.user], winner: distance === 1 ? guess : s.winner };
 }
 
-export function wordGift(s: WordState, _ev: Viewer, _gift: GiftInput): WordState {
+export function wordGift(s: WordState, ev: Viewer, _gift: GiftInput): WordState {
   if (s.phase === "ended") return s;
   const entry = s.bank[s.entryIndex] ?? s.bank[0];
   if (!entry) return s;
   const related = Object.keys(entry.related).sort((a, b) => (entry.related[a] ?? 999) - (entry.related[b] ?? 999))[0];
   const options = [`Categoria: ${entry.category}`, `${entry.answer.length} letras`, `Começa com “${entry.answer[0]?.toUpperCase()}”`, entry.hint, ...(related ? [`Palavra próxima: ${related}`] : [])];
   const hint = options[s.hints.length];
-  return hint ? { ...s, phase: s.phase === "lobby" ? "running" : s.phase, hints: [...s.hints, hint] } : s;
+  if (!hint) return s;
+  let guesses = s.guesses;
+  const unguessedRelated = Object.entries(entry.related)
+    .sort((a, b) => a[1] - b[1])
+    .find(([w]) => !s.guesses.some(g => g.word === norm(w)));
+  if (unguessedRelated) {
+    const [rw, dist] = unguessedRelated;
+    const hintGuess: Guess = { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), word: norm(rw), distance: dist, at: Date.now(), isHint: true };
+    guesses = [...s.guesses, hintGuess].sort((a, b) => a.distance - b.distance || a.at - b.at).slice(0, 100);
+  }
+  return { ...s, phase: s.phase === "lobby" ? "running" : s.phase, hints: [...s.hints, hint], guesses };
 }
 
 export function wordTick(s: WordState, dt: number): WordState {

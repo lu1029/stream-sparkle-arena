@@ -1,6 +1,7 @@
 import { Shield, Trophy } from "lucide-react";
 import type { BattleState, Team } from "@/lib/games/battle";
 import { BattleScene, type ArenaTheme } from "./battle-scene";
+import { PresidentsArena } from "./presidents-arena";
 import { DEFAULT_ZOOM, type CameraZoom, type LiveFormat } from "@/lib/games/presentation";
 export function BattleArena({
   s,
@@ -19,6 +20,9 @@ export function BattleArena({
   format?: LiveFormat;
   zoom?: CameraZoom;
 }) {
+  if (s.duel) {
+    return <PresidentsArena s={s} remaining={remaining} format={format} />;
+  }
   const mvp = [...s.players].sort((a, b) => b.score - a.score)[0];
   return (
     <div className="arena-3d">

@@ -3,6 +3,7 @@ import type { Phase } from "./battle";
 
 export type MiraPlayer = { id: string; name: string; avatar?: string; score: number; alive: boolean };
 export type MiraDonor = { user: string; nickname: string; avatar?: string; total: number };
+export type MiraGiftNotice = { id: number; nickname: string; amount: number; target: string };
 export type MiraState = {
   phase: Phase;
   players: MiraPlayer[];
@@ -14,11 +15,16 @@ export type MiraState = {
   effectId: number;
   donors: MiraDonor[];
   eliminated: string[];
+  lastGift?: MiraGiftNotice;
 };
 type Viewer = { user: string; nickname: string; avatar?: string };
 export const MIRA_SECONDS = 15;
 export const MIRA_FINAL_SECONDS = 30;
-export const DEFAULT_MIRA_TEAMS = ["Flamengo", "Corinthians", "Palmeiras", "São Paulo", "Vasco", "Grêmio", "Cruzeiro", "Botafogo"];
+export const DEFAULT_MIRA_TEAMS = [
+  "Flamengo", "Corinthians", "Palmeiras", "São Paulo",
+  "Vasco", "Grêmio", "Inter", "Cruzeiro",
+  "Botafogo", "Fluminense", "Bahia", "Fortaleza",
+];
 
 export function newMira(names = DEFAULT_MIRA_TEAMS): MiraState {
   const players = names.slice(0, 24).map((name, i) => ({ id: `team:${norm(name)}:${i}`, name, score: 0, alive: true }));
@@ -58,7 +64,8 @@ export function miraGift(s: MiraState, ev: Viewer, gift: GiftInput): MiraState {
   const amount = giftPower(gift);
   const players = running.players.map(p => p.id === target.id ? { ...p, score: p.score + amount } : p);
   const donors = [...running.donors.filter(d => d.user !== ev.user), { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), total: (running.donors.find(d => d.user === ev.user)?.total ?? 0) + amount }].sort((a, b) => b.total - a.total);
-  const next = { ...running, players, donors };
+  const lastGift: MiraGiftNotice = { id: running.effectId + 1, nickname: ev.nickname, amount, target: target.name };
+  const next = { ...running, players, donors, lastGift };
   return target.id !== lowest(players)?.id ? retarget(next, "ESCAPOU!") : effect(next, `+${amount} PARA ${target.name.toUpperCase()}`);
 }
 
