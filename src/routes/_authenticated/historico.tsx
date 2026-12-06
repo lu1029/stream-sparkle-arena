@@ -50,7 +50,7 @@ function HistoryPage() {
           <div className="section-heading"><h2><Trophy />Partidas</h2><Button variant="ghost" size="sm" onClick={() => setMatchId(undefined)}>Todas</Button></div>
           {data.matches.length === 0 && <p className="history-empty">Jogue uma partida na aba Jogos para começar o histórico.</p>}
           {data.matches.map((match) => <button className={`history-match ${matchId === match.id ? "selected" : ""}`} key={match.id} onClick={() => setMatchId(match.id)}>
-            <span><b>{match.game === "batalha" ? "Arena de Batalha" : "Corrida dos Espectadores"}</b><small>{new Date(match.startedAt).toLocaleString("pt-BR")} · {match.participants} participantes</small></span>
+            <span><b>{{ batalha: "Arena de Batalha", corrida: "Corrida dos Espectadores", presidentes: "Duelo de Políticos", palavra: "Qual é a Palavra?", mira: "Na Mira" }[match.game]}</b><small>{new Date(match.startedAt).toLocaleString("pt-BR")} · {match.participants} participantes</small></span>
             <strong>{match.status === "running" ? "Em andamento" : match.winner ?? "Encerrada"}</strong>
           </button>)}
         </section>
