@@ -52,12 +52,17 @@ function decodeSettings(value?: string): Partial<BroadcastSettings> {
   } catch { return {}; }
 }
 const gameIcon = (id: string) => id === "corrida" ? <Flag /> : id === "palavra" ? <MessageCircle /> : id === "mira" ? <Crosshair /> : <Swords />;
+function storedZoom(): CameraZoom | null {
+  if (typeof window === "undefined") return null;
+  const value = localStorage.getItem("livescope-zoom");
+  return ZOOM_OPTIONS.some(option => option.value === value) ? value as CameraZoom : null;
+}
 
 export function GamesHub({ clean = false, initialGame = "batalha", initialSource = "tikfinity", initialEndpoint = "ws://localhost:21213/", initialFormat, initialZoom, initialSettings }: {
   clean?: boolean; initialGame?: string; initialSource?: "tikfinity" | "streamerbot"; initialEndpoint?: string;
   initialFormat?: LiveFormat; initialZoom?: CameraZoom; initialSettings?: string;
 }) {
-  const [loaded] = useState(() => decodeSettings(initialSettings));
+  const [loaded] = useState(() => decodeSettings(initialSettings ?? (typeof window !== "undefined" ? localStorage.getItem("livescope-game-settings") ?? undefined : undefined)));
   const [active, setActive] = useState(games.some(g => g.id === initialGame && g.ready) ? initialGame : "batalha");
   const [presidentConfig, setPresidentConfig] = useState<PresidentConfig>(loaded.president ?? DEFAULT_PRESIDENTS);
   const [raceCommands, setRaceCommands] = useState<RaceCommands>(loaded.raceCommands ?? DEFAULT_RACE_COMMANDS);
@@ -83,7 +88,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
   const [endpoint, setEndpoint] = useState(initialEndpoint);
   const [notice, setNotice] = useState("");
   const [format, setFormat] = useState<LiveFormat>(() => initialFormat ?? (typeof window !== "undefined" && localStorage.getItem("livescope-format") === "celular" ? "celular" : "pc"));
-  const [zoom, setZoom] = useState<CameraZoom>(() => initialZoom ?? DEFAULT_ZOOM);
+  const [zoom, setZoom] = useState<CameraZoom>(() => initialZoom ?? storedZoom() ?? DEFAULT_ZOOM);
   const [previewMode, setPreviewMode] = useState(false);
   const [botAuto, setBotAuto] = useState(false);
   const [transparent, setTransparent] = useState(false);
@@ -272,6 +277,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     if (phase === "running" || phase === "countdown") setPhase("paused");
     setActive(id); setPreviewMode(false); setBotAuto(false);
     if (id === "presidentes") { setBattle(newPresidents(presidentConfig)); setRemaining(duration); }
+    if (id === "batalha") { setBattle(newBattle(hp)); setRemaining(duration); setCount(3); }
     if (id === "palavra" && word.phase === "ended") setWord(nextWord(word));
   };
   const obsUrl = () => {

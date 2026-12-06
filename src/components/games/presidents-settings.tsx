@@ -14,7 +14,7 @@ export function PresidentsSettings({ config, onChange }: { config: PresidentConf
       {numeric.map(([key, label, min, max, step]) => <label key={key}>{label}<Input type="number" min={min} max={max} step={step} value={config[key]} onChange={e => onChange({ ...config, [key]: Math.min(max, Math.max(min, Number(e.target.value))) })} /></label>)}
     </div>
     <div className="settings-grid">
-      {(["azul", "vermelho", "attack", "defend", "special"] as const).map((key, i) => <label key={key}>{["Comando Lula", "Comando Bolsonaro", "Comando de ataque", "Comando de defesa", "Comando especial"][i]}
+      {(["azul", "vermelho", "attack", "defend", "special"] as const).map((key) => <label key={key}>{key === "azul" || key === "vermelho" ? `Comando ${config.names[key] || (key === "azul" ? "Lula" : "Flávio")}` : { attack: "Comando de ataque", defend: "Comando de defesa", special: "Comando especial" }[key]}
         <Input value={config.commands[key]} maxLength={30} onChange={e => onChange({ ...config, commands: { ...config.commands, [key]: e.target.value } })} />
       </label>)}
     </div>

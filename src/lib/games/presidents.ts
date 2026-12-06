@@ -6,8 +6,8 @@ export type PresidentConfig = {
   hp: number; chatDamage: number; giftDamage: number; attackSpeed: number; cooldownMs: number; rounds: number; sounds: boolean;
 };
 export const DEFAULT_PRESIDENTS: PresidentConfig = {
-  names: { azul: "Lula", vermelho: "Bolsonaro" },
-  commands: { azul: "!lula", vermelho: "!bolsonaro", attack: "!atacar", defend: "!defender", special: "!especial" },
+  names: { azul: "Lula", vermelho: "Flávio" },
+  commands: { azul: "!lula", vermelho: "!flavio", attack: "!atacar", defend: "!defender", special: "!especial" },
   hp: 1000, chatDamage: 5, giftDamage: 20, attackSpeed: 1, cooldownMs: 800, rounds: 3, sounds: false,
 };
 export type DuelRound = {
@@ -41,11 +41,11 @@ export function presidentsTick(s: BattleState, dt: number): BattleState {
   }
   return { ...s, duel: { ...d, elapsed } };
 }
-function act(s: BattleState, ev: Viewer, team: Team, kind: "atacar" | "defender" | "especial", damage: number, now: number): BattleState {
+function act(s: BattleState, ev: Viewer, team: Team, kind: "atacar" | "defender" | "especial", damage: number, now: number, bypassCooldown = false): BattleState {
   const d = s.duel;
   if (!d || s.phase === "ended" || s.phase === "paused" || d.nextRoundAt !== null) return s;
   const last = d.lastAttack[ev.user];
-  if (last !== undefined && now - last < d.config.cooldownMs) return s;
+  if (!bypassCooldown && last !== undefined && now - last < d.config.cooldownMs) return s;
   const old = s.players.find(p => p.user === ev.user);
   const players = [...s.players.filter(p => p.user !== ev.user), { ...ev, team, score: (old?.score ?? 0) + (kind === "defender" ? 0 : damage) }];
   const foe = team === "azul" ? "vermelho" : "azul";
@@ -55,7 +55,7 @@ function act(s: BattleState, ev: Viewer, team: Team, kind: "atacar" | "defender"
   const next: BattleState = { ...s, phase: "running", players, shield,
     hp: kind === "defender" ? s.hp : { ...s.hp, [foe]: Math.max(0, s.hp[foe] - damage + absorbed) },
     seq: s.seq + 1, fx: [...s.fx.slice(-12), { id: s.seq + 1, team, kind, user: ev.nickname, damage, ...(ev.avatar ? { avatar: ev.avatar } : {}) }],
-    duel: { ...d, lastAttack: { ...d.lastAttack, [ev.user]: now } } };
+    duel: { ...d, lastAttack: bypassCooldown ? d.lastAttack : { ...d.lastAttack, [ev.user]: now } } };
   return next.hp[foe] === 0 ? closeRound(next, team) : next;
 }
 export function presidentsChat(s: BattleState, ev: Viewer, text: string, now: number): BattleState {
@@ -63,7 +63,8 @@ export function presidentsChat(s: BattleState, ev: Viewer, text: string, now: nu
   if (!d) return s;
   const t = norm(text.trim());
   const cmd = d.config.commands;
-  const picked = t === norm(cmd.azul) || t === "13" ? "azul" : t === norm(cmd.vermelho) || t === "22" ? "vermelho" : null;
+  // Homologation contract: 13 hits the blue fighter; 22 hits the red fighter.
+  const picked = t === norm(cmd.azul) || t === "22" ? "azul" : t === norm(cmd.vermelho) || t === "13" ? "vermelho" : null;
   const team = picked ?? s.players.find(p => p.user === ev.user)?.team;
   if (!team) return s;
   if (picked || t === norm(cmd.attack) || t === "!soco" || t === "!chute")
@@ -80,7 +81,7 @@ export function presidentsGift(s: BattleState, ev: Viewer, gift: GiftInput, now:
     : name.includes("donut") || name.includes("doughnut") || name.includes("rosquinha") ? 100
       : name.includes("coracao") || name.includes("heart") || name.includes("galax") ? 200
         : s.duel.config.giftDamage;
-  const next = act(s, ev, team, "especial", unit * Math.max(1, Math.min(1000, gift.count ?? 1)), now);
+  const next = act(s, ev, team, "especial", unit * Math.max(1, Math.min(1000, gift.count ?? 1)), now, true);
   const last = next.fx.at(-1);
   if (last && last.user === ev.nickname) return { ...next, fx: [...next.fx.slice(0, -1), { ...last, gift: gift.name }] };
   return next;

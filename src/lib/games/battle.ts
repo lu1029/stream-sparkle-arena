@@ -34,30 +34,45 @@ function resolve(s: BattleState): BattleState {
   return { ...s, phase: "ended", winner: dead.length === 2 ? "empate" : other(first) };
 }
 
-function strike(s: BattleState, ev: Viewer, team: Team, dmg: number, kind: BattleFx["kind"]): BattleState {
+function withPlayer(s: BattleState, ev: Viewer, team: Team, score: number): BattleState {
   const known = s.players.find((p) => p.user === ev.user);
   const players = known
-    ? s.players.map((p) => (p.user === ev.user ? { ...p, team, score: p.score + dmg } : p))
-    : [...s.players, { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), team, score: dmg }];
-  const foe = other(team);
-  const fx = [...s.fx.slice(-12), { id: s.seq + 1, team, kind, user: ev.nickname }];
-  return resolve({ ...s, seq: s.seq + 1, fx, players, hp: { ...s.hp, [foe]: Math.max(0, s.hp[foe] - dmg) } });
+    ? s.players.map((p) => (p.user === ev.user ? { ...p, team, score: p.score + score } : p))
+    : [...s.players, { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), team, score }];
+  return { ...s, players };
 }
 
-/** A chat comment: naming a color picks that side and, while running, hits the other champion. */
+function strike(s: BattleState, ev: Viewer, team: Team, dmg: number, kind: BattleFx["kind"]): BattleState {
+  s = withPlayer(s, ev, team, kind === "defender" ? 0 : dmg);
+  const foe = other(team);
+  const absorbed = kind === "defender" ? 0 : Math.min(s.shield[foe], dmg);
+  const shield = kind === "defender"
+    ? { ...s.shield, [team]: Math.min(s.maxHp, s.shield[team] + CHAT_DAMAGE * 3) }
+    : { ...s.shield, [foe]: s.shield[foe] - absorbed };
+  const hp = kind === "defender" ? s.hp : { ...s.hp, [foe]: Math.max(0, s.hp[foe] - dmg + absorbed) };
+  const fx: BattleFx = { id: s.seq + 1, team, kind, user: ev.nickname, damage: dmg, ...(ev.avatar ? { avatar: ev.avatar } : {}) };
+  return resolve({ ...s, seq: s.seq + 1, fx: [...s.fx.slice(-12), fx], shield, hp });
+}
+
+/** Colors choose a side; attack, defense and special commands use the sender's chosen side. */
 export function battleChat(s: BattleState, ev: Viewer, text: string): BattleState {
-  const team = teamFromText(text);
-  if (!team || s.phase === "ended") return s;
+  if (s.phase === "ended") return s;
+  const picked = teamFromText(text);
+  const known = s.players.find((p) => p.user === ev.user);
+  const team = picked ?? known?.team;
+  if (!team) return s;
   // In the lobby, the first color comment starts the match and already hits.
-  if (s.phase === "lobby" || s.phase === "countdown") s = { ...s, phase: "running" };
+  if (picked && (s.phase === "lobby" || s.phase === "countdown")) s = { ...s, phase: "running" };
   if (s.phase !== "running") {
     if (s.players.some((p) => p.user === ev.user && p.team === team)) return s;
-    return {
-      ...s,
-      players: [...s.players.filter((p) => p.user !== ev.user), { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), team, score: s.players.find((p) => p.user === ev.user)?.score ?? 0 }],
-    };
+    return withPlayer(s, ev, team, 0);
   }
-  return strike(s, ev, team, CHAT_DAMAGE, "atacar");
+  const command = norm(text);
+  if (picked || command === "!atacar" || command === "!soco") return strike(s, ev, team, CHAT_DAMAGE, "atacar");
+  if (command === "!chute") return strike(s, ev, team, Math.round(CHAT_DAMAGE * 1.5), "atacar");
+  if (command === "!defender") return strike(s, ev, team, 0, "defender");
+  if (command === "!especial") return strike(s, ev, team, CHAT_DAMAGE * 3, "especial");
+  return s;
 }
 
 /** A gift hits for the sender's last chosen color; senders with no color yet are ignored. */

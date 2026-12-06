@@ -114,7 +114,7 @@ export function PresidentsArena({
             </div>
           </div>
           <div className="pres-cmd-strip">
-            <span><b>13</b> -{duel.config.chatDamage}</span>
+            <span><b>22</b> -{duel.config.chatDamage}</span>
             <span>🌹 -20</span>
             <span>🍩 -100</span>
             <span>💖 -200</span>
@@ -145,7 +145,7 @@ export function PresidentsArena({
             <span>🐧 -200</span>
             <span>🍩 -100</span>
             <span>🎵 -20</span>
-            <span><b>22</b> -{duel.config.chatDamage}</span>
+            <span><b>13</b> -{duel.config.chatDamage}</span>
           </div>
         </div>
       </header>

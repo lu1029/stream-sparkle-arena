@@ -46,12 +46,18 @@ describe("Na Mira", () => {
 });
 
 describe("Duelo de Políticos", () => {
-  it("13 e 22 entram atacando por lados opostos com 5 de dano", () => {
+  it("13 tira 5 do azul e 22 tira 5 do vermelho", () => {
     let s = newPresidents();
+    expect(s.duel?.config.names).toEqual({ azul: "Lula", vermelho: "Flávio" });
     s = presidentsChat(s, v("a"), "13", 1000);
-    expect(s.hp.vermelho).toBe(995);
-    s = presidentsChat(s, v("b"), "22", 2000);
     expect(s.hp.azul).toBe(995);
+    s = presidentsChat(s, v("b"), "22", 2000);
+    expect(s.hp.vermelho).toBe(995);
+  });
+  it("presente age imediatamente mesmo dentro do intervalo do comentário", () => {
+    let s = presidentsChat(newPresidents(), v("a"), "!lula", 1000);
+    s = presidentsGift(s, v("a"), { name: "Rosa", count: 1 }, 1001);
+    expect(s.hp.vermelho).toBe(DEFAULT_PRESIDENTS.hp - 5 - 20);
   });
   it("Rosa tira 20, Donut 100 e Galáxia 200 do adversário", () => {
     let s = presidentsChat(newPresidents(), v("a"), "!lula", 1000);

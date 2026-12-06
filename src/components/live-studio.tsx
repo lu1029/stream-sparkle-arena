@@ -19,9 +19,9 @@ const sample = `20:01 rnz entrou na live
 20:06 Lia curtiu 120 vezes
 20:07 Doação PixGG R$10 de Marcos: "força na live!"`;
 
-function useStored(key: string) {
-  const [value, setValue] = useState("");
-  useEffect(() => { setValue(localStorage.getItem(key) ?? ""); }, [key]);
+function useStored(key: string, fallback = "") {
+  const [value, setValue] = useState(fallback);
+  useEffect(() => { setValue(localStorage.getItem(key) ?? fallback); }, [key, fallback]);
   return [value, (next: string) => { setValue(next); if (next) localStorage.setItem(key, next); else localStorage.removeItem(key); }] as const;
 }
 
@@ -30,7 +30,7 @@ function Rendered({ text }: { text: string }) {
 }
 
 export function LiveStudio() {
-  const [handle, setHandle] = useStored("livescope.handle");
+  const [handle, setHandle] = useStored("livescope.handle", "lblive0");
   const [chatUrl, setChatUrl] = useStored("livescope.chat");
   const [handleDraft, setHandleDraft] = useState("");
   const [chatDraft, setChatDraft] = useState("");

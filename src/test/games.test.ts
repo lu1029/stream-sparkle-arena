@@ -27,6 +27,16 @@ describe("chat inicia a batalha", () => {
     expect(s.phase).toBe("running");
     expect(s.hp.vermelho).toBe(1000 - CHAT_DAMAGE);
   });
+  it("ataque, defesa e especial funcionam depois de escolher o time", () => {
+    let s = battleChat(newBattle(), v("x"), "azul");
+    s = battleChat(s, v("x"), "!defender");
+    expect(s.shield.azul).toBe(30);
+    s = battleChat(s, v("y"), "vermelho");
+    expect(s.hp.azul).toBe(1000);
+    expect(s.shield.azul).toBe(20);
+    s = battleChat(s, v("x"), "!especial");
+    expect(s.hp.vermelho).toBe(1000 - CHAT_DAMAGE - CHAT_DAMAGE * 3);
+  });
 });
 describe("corrida", () => {
   it("12 primeiros comentários entram e iniciam", () => {

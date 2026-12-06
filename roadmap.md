@@ -38,3 +38,12 @@
 - [ ] Biblioteca categorizada, jogar/configurar e prévia isolada de testes.
 - [ ] Validar regras, integração TikFinity simulada, enquadramento e preservação de widgets.
 - [ ] Confirmar eventos reais, áudio e fluidez no dispositivo — depende da live e do aparelho do streamer.
+
+## Homologação geral do documento enviado
+- [x] Executar a suíte automatizada completa antes dos testes na prévia.
+- [ ] Exercitar os cinco jogos na prévia com comandos e presentes simulados.
+- [ ] Conferir as cinco telas limpas nos formatos celular e PC, sem vazamentos ou rolagem.
+- [ ] Conferir Painel, Estúdio e Histórico, incluindo o fluxo autenticado com usuário de teste.
+- [ ] Corrigir divergências encontradas entre o documento e o comportamento atual.
+- [ ] Atualizar o roteiro com os endereços deste projeto e o perfil de teste @lblive0.
+- [ ] Validar eventos reais de @lblive0 no TikFinity e no OBS — depende dos aplicativos no computador do streamer.
