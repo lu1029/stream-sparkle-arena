@@ -42,7 +42,7 @@ function BroadcastGame() {
       initialSource={origem ?? "tikfinity"}
       initialFormat={formato ?? "pc"}
       initialZoom={zoom ?? "proximo"}
-      initialSettings={ajustes}
+      {...(ajustes ? { initialSettings: ajustes } : {})}
       initialEndpoint={
         conexao ?? (origem === "streamerbot" ? "ws://localhost:8080/" : "ws://localhost:21213/")
       }

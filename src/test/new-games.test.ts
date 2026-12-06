@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newWord, wordChat, wordDistance, wordGift, wordTick, WORD_BANK } from "@/lib/games/word";
-import { miraChat, miraGift, miraTick, newMira } from "@/lib/games/mira";
+import { miraChat, miraGift, miraTick, newMira, type MiraState } from "@/lib/games/mira";
 import { DEFAULT_PRESIDENTS, newPresidents, presidentsChat, presidentsGift } from "@/lib/games/presidents";
 const v = (user: string) => ({ user, nickname: user });
 
@@ -34,7 +34,7 @@ describe("Na Mira", () => {
     expect(s.targetId).not.toBe("team:a:0");
   });
   it("quinze segundos eliminam o alvo e dois sobreviventes abrem a final de 30", () => {
-    let s = { ...newMira(["A", "B", "C"]), phase: "running" as const };
+    let s: MiraState = { ...newMira(["A", "B", "C"]), phase: "running" };
     s = miraTick(s, 15);
     expect(s.eliminated).toEqual(["A"]);
     expect(s.final).toBe(true);
