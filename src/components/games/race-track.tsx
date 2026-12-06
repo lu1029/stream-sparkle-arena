@@ -1,12 +1,13 @@
 import { Trophy } from "lucide-react";
 import { ranking, speedOf, type RaceState } from "@/lib/games/race";
 import { RaceScene } from "./race-scene";
-export function RaceTrack({ s }: { s: RaceState }) {
+import { DEFAULT_ZOOM, type LiveFormat, type CameraZoom } from "@/lib/games/presentation";
+export function RaceTrack({ s, format = "pc", zoom = DEFAULT_ZOOM }: { s: RaceState; format?: LiveFormat; zoom?: CameraZoom }) {
   const rank = ranking(s);
   const leader = rank[0];
   return (
     <div className="race-3d">
-      <RaceScene s={s} />
+      <RaceScene s={s} format={format} zoom={zoom} />
       <div className="race-dashboard">
         <div>
           <small>RACE</small>
@@ -33,7 +34,7 @@ export function RaceTrack({ s }: { s: RaceState }) {
       </div>
       <div className="live-rank">
         <h3>LIVE RANKING</h3>
-        {rank.slice(0, 5).map((r, i) => (
+        {rank.slice(0, format === "celular" ? 3 : 5).map((r, i) => (
           <div key={r.user}>
             <b>{i + 1}</b>
             <span>{r.nickname}</span>

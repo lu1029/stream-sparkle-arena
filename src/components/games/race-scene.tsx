@@ -1,12 +1,14 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import truck from "@/assets/models/race-truck.glb.asset.json";
 import forest from "@/assets/models/race-forest.glb.asset.json";
 import { trackPoint } from "@/lib/games/race-path";
 import { OBSTACLES, type RaceState, type Runner } from "@/lib/games/race";
 import { useModel, useScenePalette, surfaceTexture } from "./scene-assets";
+import { GameCamera } from "./game-camera";
+import type { CameraZoom, LiveFormat } from "@/lib/games/presentation";
 function Vehicle({
   r,
   elapsed,
@@ -18,7 +20,7 @@ function Vehicle({
   lanes: number;
   index: number;
 }) {
-  const model = useModel(truck.url, 1.25);
+  const model = useModel(truck.url, 1.65);
   const ref = useRef<THREE.Group>(null);
   const palette = useScenePalette();
   const wheels = useMemo(() => {
@@ -50,7 +52,7 @@ function Vehicle({
         <coneGeometry args={[0.22, 1.5, 8]} />
         <meshBasicMaterial color={palette.gold} />
       </mesh>
-      <Html position={[0, 2, 0]} center distanceFactor={20} zIndexRange={[8, 0]}>
+      <Html position={[0, 2.2, 0]} center distanceFactor={8} zIndexRange={[8, 0]}>
         <div className="arena-tag race-tag">
           {r.avatar ? <img src={r.avatar} alt="" /> : <span>{r.nickname.slice(0, 2)}</span>}
           <b>{r.nickname}</b>
@@ -70,7 +72,7 @@ function Forest({ position }: { position: [number, number, number] }) {
     </group>
   );
 }
-function Circuit({ s }: { s: RaceState }) {
+function Circuit({ s, format, zoom }: { s: RaceState; format: LiveFormat; zoom: CameraZoom }) {
   const p = useScenePalette();
   const tex = useMemo(() => surfaceTexture(p.grass, p.lime), [p]);
   useEffect(() => () => tex?.dispose(), [tex]);
@@ -187,20 +189,14 @@ function Circuit({ s }: { s: RaceState }) {
           <Vehicle key={r.user} r={r} index={index} elapsed={s.elapsed} lanes={s.lanes} />
         ))}
       </Suspense>
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        target={[0, 0, 0]}
-        minPolarAngle={0.4}
-        maxPolarAngle={1.2}
-      />
+      <GameCamera format={format} zoom={zoom} race={s} />
     </>
   );
 }
-export function RaceScene({ s }: { s: RaceState }) {
+export function RaceScene({ s, format, zoom }: { s: RaceState; format: LiveFormat; zoom: CameraZoom }) {
   return (
     <Canvas shadows dpr={[1, 1.5]} camera={{ position: [24, 30, 32], fov: 48 }}>
-      <Circuit s={s} />
+      <Circuit s={s} format={format} zoom={zoom} />
     </Canvas>
   );
 }

@@ -4,7 +4,10 @@ import { GamesHub } from "@/components/games-hub";
 export const Route = createFileRoute("/transmissao-jogos")({
   ssr: false,
   validateSearch: z.object({
-    jogo: z.enum(["batalha", "corrida"]).optional(),
+    jogo: z.enum(["batalha", "corrida", "presidentes"]).optional(),
+    formato: z.enum(["pc", "celular"]).optional(),
+    zoom: z.enum(["distante", "normal", "proximo", "muito-proximo"]).optional(),
+    ajustes: z.string().max(4000).optional(),
     origem: z.enum(["tikfinity", "streamerbot"]).optional(),
     conexao: z
       .string()
@@ -31,12 +34,15 @@ export const Route = createFileRoute("/transmissao-jogos")({
   component: BroadcastGame,
 });
 function BroadcastGame() {
-  const { jogo, origem, conexao } = Route.useSearch();
+  const { jogo, origem, conexao, formato, zoom, ajustes } = Route.useSearch();
   return (
     <GamesHub
       clean
       initialGame={jogo ?? "batalha"}
       initialSource={origem ?? "tikfinity"}
+      initialFormat={formato ?? "pc"}
+      initialZoom={zoom ?? "proximo"}
+      initialSettings={ajustes}
       initialEndpoint={
         conexao ?? (origem === "streamerbot" ? "ws://localhost:8080/" : "ws://localhost:21213/")
       }

@@ -1,11 +1,12 @@
 // 1x1 battle: Blue champion vs Red champion. The chat types "azul" or "vermelho" to hit the other side; gifts hit harder.
 import { giftPower, norm, type GiftInput } from "./gifts";
+import type { DuelRound } from "./presidents";
 export type Team = "azul" | "vermelho";
 export type Winner = Team | "empate";
 export type Phase = "lobby" | "countdown" | "running" | "paused" | "ended";
 export type Fighter = { user: string; nickname: string; avatar?: string; team: Team; score: number };
 export type BattleFx = { id: number; team: Team; kind: "atacar" | "defender" | "especial"; user: string };
-export type BattleState = { phase: Phase; hp: Record<Team, number>; shield: Record<Team, number>; players: Fighter[]; winner: Winner | null; fx: BattleFx[]; seq: number; specials: Record<string, number>; maxHp: number; maxPlayers: number };
+export type BattleState = { phase: Phase; hp: Record<Team, number>; shield: Record<Team, number>; players: Fighter[]; winner: Winner | null; fx: BattleFx[]; seq: number; specials: Record<string, number>; maxHp: number; maxPlayers: number; duel?: DuelRound };
 type Viewer = { user: string; nickname: string; avatar?: string };
 
 export const BATTLE_HP = 1000;
@@ -28,7 +29,9 @@ const other = (t: Team): Team => (t === "azul" ? "vermelho" : "azul");
 function resolve(s: BattleState): BattleState {
   const dead = (["azul", "vermelho"] as const).filter((t) => s.hp[t] <= 0);
   if (dead.length === 0) return s;
-  return { ...s, phase: "ended", winner: dead.length === 2 ? "empate" : other(dead[0]!) };
+  const first = dead[0];
+  if (!first) return s;
+  return { ...s, phase: "ended", winner: dead.length === 2 ? "empate" : other(first) };
 }
 
 function strike(s: BattleState, ev: Viewer, team: Team, dmg: number, kind: BattleFx["kind"]): BattleState {

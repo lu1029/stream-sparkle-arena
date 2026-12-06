@@ -31,6 +31,8 @@ export function useScenePalette() {
       ink: sceneColor("--foreground"),
       gold: sceneColor("--warning"),
       violet: sceneColor("--scene-violet"),
+      skin: sceneColor("--fighter-skin"),
+      hair: sceneColor("--fighter-hair"),
     }),
     [],
   );

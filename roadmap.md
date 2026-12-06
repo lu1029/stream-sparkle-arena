@@ -30,3 +30,11 @@
 - [ ] Verificar Batalha e Corrida com mensagens simuladas do TikFinity e corrigir integrações.
 - [ ] Gerar resumo e sugestões de engajamento no Estúdio a partir dos eventos salvos.
 - [ ] Validar o fluxo completo com um usuário de teste.
+
+## Atualização Timer Tap Live
+- [ ] Formatos PC 16:9 / celular 9:16 persistidos e zoom adaptativo nos jogos e transmissão.
+- [ ] Duelo de Presidentes com caricaturas, comandos, rounds e configurações.
+- [ ] Corrida existente com comandos configuráveis, turbo e enquadramento próximo.
+- [ ] Biblioteca categorizada, jogar/configurar e prévia isolada de testes.
+- [ ] Validar regras, integração TikFinity simulada, enquadramento e preservação de widgets.
+- [ ] Confirmar eventos reais, áudio e fluidez no dispositivo — depende da live e do aparelho do streamer.

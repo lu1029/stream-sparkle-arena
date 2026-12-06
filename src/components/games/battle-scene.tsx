@@ -1,10 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import character from "@/assets/models/arena-character.glb.asset.json";
 import { useModel, useScenePalette, surfaceTexture } from "./scene-assets";
 import type { BattleFx, BattleState, Fighter, Team } from "@/lib/games/battle";
+import { GameCamera } from "./game-camera";
+import { PresidentHead } from "./president-head";
+import type { CameraZoom, LiveFormat } from "@/lib/games/presentation";
 export type ArenaTheme = "neon" | "noite" | "vulcao";
 
 function Robot({
@@ -16,6 +19,9 @@ function Robot({
   running,
   skin,
   position,
+  president = false,
+  speed = 1,
+  winner,
 }: {
   player?: Fighter | undefined;
   team: Team;
@@ -25,13 +31,27 @@ function Robot({
   running: boolean;
   skin: string;
   position: [number, number, number];
+  president?: boolean;
+  speed?: number;
+  winner?: Team | "empate" | null | undefined;
 }) {
-  const model = useModel(character.url, skin === "titã" ? 2.5 : 2);
+  const model = useModel(character.url, president ? 1.9 : skin === "titã" ? 3 : 2.8);
   const root = useRef<THREE.Group>(null);
   const palette = useScenePalette();
   const trigger = useRef({ id: -1, time: -10 });
   const impact = useRef({ id: -1, time: -10 });
   const animation = useRef(0);
+  useEffect(() => {
+    if (!president) return;
+    const antenna = model.getObjectByName("antenna");
+    if (antenna) antenna.visible = false;
+    model.traverse(o => {
+      if (o instanceof THREE.Mesh) {
+        o.material = new THREE.MeshToonMaterial({ color: team === "azul" ? palette.red : palette.lime });
+      }
+    });
+    return () => model.traverse(o => { if (o instanceof THREE.Mesh && o.material instanceof THREE.Material) o.material.dispose(); });
+  }, [model, president, team, palette]);
   const parts = useMemo(
     () => ({
       left: model.getObjectByName("arm-left"),
@@ -42,14 +62,14 @@ function Robot({
   );
   useFrame(({ gl }, dt) => {
     gl.domElement.dataset["sceneReady"] = "true";
-    if (!running) return;
+    if (!running && !winner) return;
     animation.current += Math.min(dt, 0.05);
     const t = animation.current;
     if (fx && trigger.current.id !== fx.id && (!player || fx.user === player.nickname))
       trigger.current = { id: fx.id, time: t };
     if (hit && hit.id !== impact.current.id) impact.current = { id: hit.id, time: t };
     const hitWave = Math.max(0, 1 - (t - impact.current.time) / 0.4);
-    const k = (t - trigger.current.time) / 0.7;
+    const k = (t - trigger.current.time) / (0.7 / speed);
     const action = k >= 0 && k < 1;
     const wave = action ? Math.sin(k * Math.PI) : 0;
     if (root.current) {
@@ -59,22 +79,27 @@ function Robot({
       root.current.position.y =
         position[1] + Math.abs(Math.sin(t * 3)) * 0.04 + (fx?.kind === "especial" ? wave * 0.7 : 0);
       root.current.rotation.y =
-        (team === "azul" ? Math.PI / 2 : -Math.PI / 2) +
+        (team === "azul" ? 0.65 : -0.65) +
         (fx?.kind === "especial" ? wave * Math.PI * 2 : 0);
+      if (winner && winner !== "empate") {
+        root.current.rotation.z = winner === team ? Math.sin(t * 5) * 0.06 : (team === "azul" ? -1 : 1) * 0.9;
+        root.current.position.y = winner === team ? Math.abs(Math.sin(t * 4)) * 0.2 : 0;
+      }
     }
     if (parts.right) parts.right.rotation.x = fx?.kind === "defender" && action ? -1.5 : -wave * 2;
     if (parts.left) parts.left.rotation.x = fx?.kind === "defender" && action ? -1.5 : wave;
     parts.legs.forEach((leg, i) => {
-      if (leg) leg.rotation.x = Math.sin(t * 3 + i * Math.PI) * 0.12;
+      if (leg) leg.rotation.x = Math.sin(t * 3 + i * Math.PI) * 0.12 + (action && fx?.id && fx.id % 2 === 0 && i === 0 ? -wave * 1.6 : 0);
     });
   });
   return (
     <group
       ref={root}
       position={position}
-      rotation={[0, team === "azul" ? Math.PI / 2 : -Math.PI / 2, 0]}
+      rotation={[0, team === "azul" ? 0.65 : -0.65, 0]}
     >
       <primitive object={model} />
+      {president && <PresidentHead team={team} />}
       <mesh position={[0, 1.1, 0]} visible={shield > 0}>
         <sphereGeometry args={[1.3, 16, 12]} />
         <meshStandardMaterial color={palette.blue} transparent opacity={0.18} wireframe />
@@ -83,7 +108,7 @@ function Robot({
         <ringGeometry args={[0.6, 0.78, 24]} />
         <meshBasicMaterial color={palette[team === "azul" ? "blue" : "red"]} />
       </mesh>
-      <Html position={[0, 2.9, 0]} center distanceFactor={10} zIndexRange={[8, 0]}>
+      <Html position={[0, 3.25, 0]} center distanceFactor={7} zIndexRange={[8, 0]}>
         <div className={`arena-tag tag-${team}`}>
           {player?.avatar ? (
             <img src={player.avatar} alt="" />
@@ -124,11 +149,15 @@ function Arena({
   theme,
   effects,
   skins,
+  format,
+  zoom,
 }: {
   s: BattleState;
   theme: ArenaTheme;
   effects: boolean;
   skins: Record<Team, string>;
+  format: LiveFormat;
+  zoom: CameraZoom;
 }) {
   const p = useScenePalette();
   const texture = useMemo(() => surfaceTexture(p.floor, p.lime), [p]);
@@ -203,9 +232,12 @@ function Arena({
                 shield={s.shield[team]}
                 running={s.phase === "running"}
                 skin={skins[team]}
-                position={[team === "azul" ? -2 : 2, 0, 0]}
+                 president={Boolean(s.duel)}
+                 speed={s.duel?.config.attackSpeed ?? 1}
+                 winner={s.winner ?? s.duel?.roundWinner}
+                 position={[team === "azul" ? (format === "celular" ? -1.3 : -1.7) : (format === "celular" ? 1.3 : 1.7), 0, 0]}
               />
-              {players.slice(1, 25).map((player, i) => (
+               {!s.duel && players.slice(1, format === "celular" ? 5 : 9).map((player, i) => (
                 <group key={player.user} scale={0.55}>
                   <Robot
                     player={player}
@@ -216,9 +248,9 @@ function Arena({
                     running={s.phase === "running"}
                     skin={skins[team]}
                     position={[
-                      (team === "azul" ? -1 : 1) * (6 + Math.floor(i / 6) * 1.8),
+                       (team === "azul" ? -1 : 1) * (3.8 + Math.floor(i / 4) * 1.2),
                       0,
-                      ((i % 6) - 2.5) * 1.8,
+                       -5 - Math.floor(i / 4) * 2 - (i % 4) * 0.65,
                     ]}
                   />
                 </group>
@@ -228,13 +260,7 @@ function Arena({
         })}
       </Suspense>
       {effects && s.fx.slice(-4).map((fx) => <Impact key={fx.id} fx={fx} />)}
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        minPolarAngle={0.6}
-        maxPolarAngle={1.3}
-        target={[0, 1, 0]}
-      />
+      <GameCamera format={format} zoom={zoom} />
     </>
   );
 }
@@ -243,6 +269,8 @@ export function BattleScene(props: {
   theme: ArenaTheme;
   effects: boolean;
   skins: Record<Team, string>;
+  format: LiveFormat;
+  zoom: CameraZoom;
 }) {
   return (
     <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 7, 14], fov: 48 }}>

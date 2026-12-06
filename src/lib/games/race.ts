@@ -1,5 +1,6 @@
 // Viewer race: the first 12 commenters become runners; with fewer, the lobby starts after 30 s. Comments boost, gifts advance meters.
 import { giftPower, type GiftInput } from "./gifts";
+import { DEFAULT_RACE_COMMANDS, type RaceCommands } from "./presentation";
 export type RacePhase = "lobby" | "countdown" | "running" | "paused" | "ended";
 export type Runner = { user: string; nickname: string; avatar?: string; lane: number; progress: number; boostUntil: number; turboUntil: number; jumpUntil: number; turbos: number; finishedAt: number | null; color: string };
 export type RaceState = { phase: RacePhase; runners: Runner[]; startedAt: number; elapsed: number; maxRunners: number; lanes: number; lobbyLeft: number };
@@ -16,15 +17,26 @@ export function newRace(maxRunners = MAX_RUNNERS, lanes = 6): RaceState {
 }
 
 /** Any comment: joins during the lobby (until full), gives a short boost while running. */
-export function raceChat(s: RaceState, ev: Viewer): RaceState {
+export function raceChat(s: RaceState, ev: Viewer, text = "", commands: RaceCommands = DEFAULT_RACE_COMMANDS): RaceState {
+  const command = text.trim().toLowerCase();
+  const enter = [commands.enter, commands.race, "!correr"].map(c => c.toLowerCase()).includes(command);
   if (s.phase === "lobby") {
+    if (commands.commandsOnly && !enter) return s;
     if (s.runners.length >= s.maxRunners || s.runners.some((r) => r.user === ev.user)) return s;
     const i = s.runners.length;
     const runners = [...s.runners, { user: ev.user, nickname: ev.nickname, ...(ev.avatar ? { avatar: ev.avatar } : {}), lane: i % s.lanes, progress: 0, boostUntil: 0, turboUntil: 0, jumpUntil: 0, turbos: 0, finishedAt: null, color: COLORS[i % COLORS.length] ?? "#22e3a8" }];
     return { ...s, runners, phase: runners.length >= s.maxRunners ? "countdown" : "lobby" };
   }
   if (s.phase !== "running") return s;
-  return { ...s, runners: s.runners.map((r) => (r.user === ev.user && r.finishedAt === null ? { ...r, boostUntil: s.elapsed + 1.5 } : r)) };
+  return { ...s, runners: s.runners.map((r) => {
+    if (r.user !== ev.user || r.finishedAt !== null) return r;
+    if (command === commands.turbo.toLowerCase()) return { ...r, turboUntil: s.elapsed + 2.5, turbos: r.turbos + 1 };
+    if (command === "!pular") return { ...r, jumpUntil: s.elapsed + 0.8 };
+    if (command === "!esquerda") return { ...r, lane: Math.max(0, r.lane - 1) };
+    if (command === "!direita") return { ...r, lane: Math.min(s.lanes - 1, r.lane + 1) };
+    if (commands.commandsOnly && !enter && command !== "!acelerar") return r;
+    return { ...r, boostUntil: s.elapsed + 1.5 };
+  }) };
 }
 
 /** A gift moves the sender's runner forward by the gift's meters. */
