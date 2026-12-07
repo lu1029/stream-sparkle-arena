@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const gameSchema = z.enum(["batalha", "corrida", "presidentes", "palavra", "mira"]);
+const gameSchema = z.enum(["batalha", "corrida", "presidentes", "palavra", "mira", "clubes"]);
 const eventSchema = z.object({
   providerEventId: z.string().min(1).max(160),
   platform: z.enum(["tiktok", "streamerbot", "simulador"]),
@@ -81,7 +81,7 @@ export const listLiveHistory = createServerFn({ method: "POST" })
     const [{ data: matches, error: matchError }, { data: events, error: eventError }] = await Promise.all([matchesQuery, eventsQuery]);
     if (matchError || eventError) throw new Error("Não foi possível carregar o histórico.");
     return {
-      matches: (matches ?? []).map((match) => ({ id: match.id, game: ["corrida", "presidentes", "palavra", "mira"].includes(match.game) ? match.game as "corrida" | "presidentes" | "palavra" | "mira" : "batalha" as const, status: match.status === "ended" ? "ended" as const : "running" as const, winner: match.winner, participants: match.participants, startedAt: match.started_at, endedAt: match.ended_at })),
+      matches: (matches ?? []).map((match) => ({ id: match.id, game: ["corrida", "presidentes", "palavra", "mira", "clubes"].includes(match.game) ? match.game as "corrida" | "presidentes" | "palavra" | "mira" | "clubes" : "batalha" as const, status: match.status === "ended" ? "ended" as const : "running" as const, winner: match.winner, participants: match.participants, startedAt: match.started_at, endedAt: match.ended_at })),
       events: (events ?? []).map((event) => ({ id: event.id, matchId: event.match_id, providerEventId: event.provider_event_id, platform: event.platform === "streamerbot" ? "streamerbot" as const : event.platform === "simulador" ? "simulador" as const : "tiktok" as const, nickname: event.nickname, kind: event.kind === "gift" ? "gift" as const : "chat" as const, text: event.text, ...(event.gift_name ? { giftName: event.gift_name } : {}), ...(event.gift_count !== null ? { giftCount: event.gift_count } : {}), occurredAt: event.occurred_at, isTest: event.is_test })),
     };
   });

@@ -5,6 +5,7 @@ import {
   normalizeStreamerbot,
   TIKFINITY_WS,
 } from "@/lib/chat-hub";
+import { giftDiamonds } from "@/lib/games/gifts";
 export type HubStatus = "off" | "connecting" | "on" | "retrying";
 export function useChatHub(onEvent: (e: ChatEvent) => void) {
   const [status, setStatus] = useState<HubStatus>("off");
@@ -131,7 +132,7 @@ export function useChatHub(onEvent: (e: ChatEvent) => void) {
       const user = nickname.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") || "visitante";
       push({
         id: crypto.randomUUID(), user, nickname, platform: "simulador",
-        text: `${name} × ${count}`, at: Date.now(), gift: { name, count: Math.max(1, Math.round(count)) },
+        text: `${name} × ${count}`, at: Date.now(), gift: { name, count: Math.max(1, Math.round(count)), diamonds: giftDiamonds(name) },
       });
     },
     [push],

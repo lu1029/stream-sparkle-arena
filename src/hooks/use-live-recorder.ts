@@ -44,7 +44,7 @@ export function useLiveRecorder(enabled: boolean) {
     if (queue.current.length > 500) queue.current.splice(0, queue.current.length - 500);
   }, [enabled, signedIn]);
 
-  const begin = useCallback(async (game: "batalha" | "corrida" | "presidentes" | "palavra" | "mira", participants: number) => {
+  const begin = useCallback(async (game: "batalha" | "corrida" | "presidentes" | "palavra" | "mira" | "clubes", participants: number) => {
     if (!enabled || !signedIn) return null;
     try {
       const result = await createMatch({ data: { game, participants } });

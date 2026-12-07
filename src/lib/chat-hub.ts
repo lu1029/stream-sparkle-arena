@@ -1,4 +1,5 @@
 // Browser-safe chat core: normalizes events (TikFinity local WebSocket or simulator), parses !commands and enforces per-user cooldowns.
+import { giftDiamonds, type GiftInput } from "./games/gifts";
 export type ChatEvent = {
   id: string;
   user: string;
@@ -7,7 +8,7 @@ export type ChatEvent = {
   platform: "tiktok" | "streamerbot" | "simulador";
   text: string;
   at: number;
-  gift?: { name: string; count: number };
+  gift?: GiftInput;
 };
 export type Command = { name: string; args: string[] };
 
@@ -36,11 +37,15 @@ export function normalizeTikfinity(raw: unknown, now = Date.now()): ChatEvent | 
         ? d["uniqueId"]
         : "";
   if (msg.event === "gift" && d["giftType"] === 1 && d["repeatEnd"] !== true) return null;
+  const rawCount = Number(d["repeatCount"] ?? 1);
+  const count = Number.isFinite(rawCount) ? Math.max(1, Math.round(rawCount)) : 1;
+  const rawDiamonds = Number(d["diamondCount"]);
   const gift =
     msg.event === "gift"
       ? {
           name: String(d["giftName"] ?? "Presente").slice(0, 60),
-          count: Math.max(1, Number(d["repeatCount"] ?? 1)),
+          count,
+          ...(Number.isFinite(rawDiamonds) && rawDiamonds >= 0 ? { diamonds: Math.round(rawDiamonds) } : {}),
         }
       : undefined;
   const text = gift

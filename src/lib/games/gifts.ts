@@ -17,3 +17,12 @@ export function giftPower(g: GiftInput): number {
   const unit = hit ? hit.value : Math.max(10, (g.diamonds ?? 1) * 10);
   return unit * Math.max(1, g.count);
 }
+
+// Approximate TikTok unit values for labeled simulations; real events use TikFinity's diamondCount.
+export function giftDiamonds(name: string): number {
+  const n = norm(name);
+  if (n.includes("galaxia") || n.includes("galaxy")) return 1000;
+  if (n.includes("donut") || n.includes("doughnut") || n.includes("rosquinha")) return 30;
+  if (n.includes("heart") || n.includes("coracao") || n.includes("perfume")) return 5;
+  return 1;
+}

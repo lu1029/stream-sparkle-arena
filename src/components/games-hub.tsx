@@ -7,6 +7,7 @@ import { BattleArena } from "./games/battle-arena";
 import { RaceTrack } from "./games/race-track";
 import { WordGame } from "./games/word-game";
 import { MiraGame } from "./games/mira-game";
+import { ClubBattleGame } from "./games/club-battle-game";
 import { PresidentsSettings } from "./games/presidents-settings";
 import { TestPreview, type PreviewActions } from "./games/test-preview";
 import { useChatHub } from "@/hooks/use-chat-hub";
@@ -19,6 +20,7 @@ import { DEFAULT_RACE_COMMANDS, DEFAULT_ZOOM, ZOOM_OPTIONS, type CameraZoom, typ
 import { newRace, raceChat, raceGift, raceTick, ranking } from "@/lib/games/race";
 import { newWord, nextWord, wordChat, wordGift, wordTick, WORD_BANK, type WordEntry } from "@/lib/games/word";
 import { DEFAULT_MIRA_TEAMS, miraChat, miraGift, miraTick, newMira } from "@/lib/games/mira";
+import { activeClubs, cleanClubConfig, CLUB_LIBRARY, clubChat, clubGift, clubTick, DEFAULT_CLUB_CONFIG, DEFAULT_CLUB_TEAMS, newClubBattle, type ClubBattleConfig } from "@/lib/games/club-battle";
 import arenaPreview from "@/assets/games/arena-preview.png.asset.json";
 import racePreview from "@/assets/games/race-preview.png.asset.json";
 import presidentsPreview from "@/assets/games/presidents-preview.png.asset.json";
@@ -26,12 +28,12 @@ import type { ArenaTheme } from "./games/battle-scene";
 
 const BOTS = ["Ana", "João", "Lia", "Marcos", "Bia", "Duda", "Pedro", "Sol"];
 const PHASE: Record<Phase, string> = { lobby: "Aguardando", countdown: "Preparando", running: "Em jogo", paused: "Pausado", ended: "Encerrado" };
-const NAMES: Record<string, string> = { batalha: "ARENA DE BATALHA", corrida: "CORRIDA DOS ESPECTADORES", presidentes: "DUELO DE POLÍTICOS", palavra: "QUAL É A PALAVRA?", mira: "NA MIRA" };
+const NAMES: Record<string, string> = { batalha: "ARENA DE BATALHA", corrida: "CORRIDA DOS ESPECTADORES", presidentes: "DUELO DE POLÍTICOS", palavra: "QUAL É A PALAVRA?", mira: "NA MIRA", clubes: "BATALHA DE CLUBES" };
 type Match = { game: string; winner: string; players: number };
-type BroadcastSettings = { president: PresidentConfig; raceCommands: RaceCommands; miraTeams: string[]; wordBank: WordEntry[] };
+type BroadcastSettings = { president: PresidentConfig; raceCommands: RaceCommands; miraTeams: string[]; wordBank: WordEntry[]; clubNames: string[]; clubConfig: ClubBattleConfig };
 type Snapshot = {
   active: string; battle: ReturnType<typeof newBattle>; race: ReturnType<typeof newRace>;
-  word: ReturnType<typeof newWord>; mira: ReturnType<typeof newMira>; remaining: number;
+  word: ReturnType<typeof newWord>; mira: ReturnType<typeof newMira>; clubs: ReturnType<typeof newClubBattle>; remaining: number;
   theme: ArenaTheme; effects: boolean; skins: Record<Team, string>; count: number;
   format: LiveFormat; zoom: CameraZoom; settings: BroadcastSettings; transparent: boolean;
 };
@@ -48,10 +50,12 @@ function decodeSettings(value?: string): Partial<BroadcastSettings> {
     if (data["raceCommands"] && typeof data["raceCommands"] === "object") result.raceCommands = { ...DEFAULT_RACE_COMMANDS, ...(data["raceCommands"] as Partial<RaceCommands>) };
     if (Array.isArray(data["miraTeams"])) result.miraTeams = data["miraTeams"].filter((v): v is string => typeof v === "string").slice(0, 24);
     if (Array.isArray(data["wordBank"])) result.wordBank = (data["wordBank"] as WordEntry[]).filter(v => v && typeof v.answer === "string").slice(0, 100);
+    if (Array.isArray(data["clubNames"])) result.clubNames = data["clubNames"].filter((v): v is string => typeof v === "string").slice(0, 32);
+    if (data["clubConfig"] && typeof data["clubConfig"] === "object") result.clubConfig = cleanClubConfig(data["clubConfig"] as Partial<ClubBattleConfig>);
     return result;
   } catch { return {}; }
 }
-const gameIcon = (id: string) => id === "corrida" ? <Flag /> : id === "palavra" ? <MessageCircle /> : id === "mira" ? <Crosshair /> : <Swords />;
+const gameIcon = (id: string) => id === "corrida" ? <Flag /> : id === "palavra" ? <MessageCircle /> : id === "mira" ? <Crosshair /> : id === "clubes" ? <Shield /> : <Swords />;
 function storedZoom(): CameraZoom | null {
   if (typeof window === "undefined") return null;
   const value = localStorage.getItem("livescope-zoom");
@@ -68,10 +72,13 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
   const [raceCommands, setRaceCommands] = useState<RaceCommands>(loaded.raceCommands ?? DEFAULT_RACE_COMMANDS);
   const [miraTeams, setMiraTeams] = useState<string[]>(loaded.miraTeams?.length ? loaded.miraTeams : DEFAULT_MIRA_TEAMS);
   const [wordBank, setWordBank] = useState<WordEntry[]>(loaded.wordBank?.length ? loaded.wordBank : WORD_BANK);
+  const [clubNames, setClubNames] = useState<string[]>(loaded.clubNames?.length ? loaded.clubNames : DEFAULT_CLUB_TEAMS);
+  const [clubConfig, setClubConfig] = useState<ClubBattleConfig>(loaded.clubConfig ?? DEFAULT_CLUB_CONFIG);
   const [battle, setBattle] = useState(() => initialGame === "presidentes" ? newPresidents(loaded.president ?? DEFAULT_PRESIDENTS) : newBattle(1000));
   const [race, setRace] = useState(() => newRace());
   const [word, setWord] = useState(() => newWord(0, 900, 1, loaded.wordBank?.length ? loaded.wordBank : WORD_BANK));
   const [mira, setMira] = useState(() => newMira(loaded.miraTeams?.length ? loaded.miraTeams : DEFAULT_MIRA_TEAMS));
+  const [clubs, setClubs] = useState(() => newClubBattle(loaded.clubNames?.length ? loaded.clubNames : DEFAULT_CLUB_TEAMS, loaded.clubConfig ?? DEFAULT_CLUB_CONFIG));
   const [count, setCount] = useState(0);
   const [remaining, setRemaining] = useState(180);
   const [history, setHistory] = useState<Match[]>([]);
@@ -95,13 +102,14 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
   const [giftName, setGiftName] = useState("Rosa");
   const [teamText, setTeamText] = useState(miraTeams.join(", "));
   const [bankText, setBankText] = useState(wordBank.map(w => w.answer).join(", "));
+  const [clubText, setClubText] = useState(clubNames.join(", "));
   const previewActions = useRef<PreviewActions | null>(null);
   const cooldown = useRef(new Cooldowns(1200));
   const recorder = useLiveRecorder(!clean);
   const recordingMatch = useRef(false);
-  const settings: BroadcastSettings = { president: presidentConfig, raceCommands, miraTeams, wordBank };
-  const current = useRef<Snapshot>({ active, battle, race, word, mira, remaining, theme, effects, skins, count, format, zoom, settings, transparent });
-  current.current = { active, battle, race, word, mira, remaining, theme, effects, skins, count, format, zoom, settings, transparent };
+  const settings: BroadcastSettings = { president: presidentConfig, raceCommands, miraTeams, wordBank, clubNames, clubConfig };
+  const current = useRef<Snapshot>({ active, battle, race, word, mira, clubs, remaining, theme, effects, skins, count, format, zoom, settings, transparent });
+  current.current = { active, battle, race, word, mira, clubs, remaining, theme, effects, skins, count, format, zoom, settings, transparent };
   const mirroredUntil = useRef(0);
 
   const onEvent = useCallback((e: ChatEvent) => {
@@ -115,6 +123,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
       else if (game === "presidentes") setBattle(b => presidentsGift(b, event, e.gift!, e.at));
       else if (game === "palavra") setWord(w => wordGift(w, event, e.gift!));
       else if (game === "mira") setMira(m => miraGift(m, event, e.gift!));
+      else if (game === "clubes") setClubs(c => clubGift(c, event, e.gift!));
       else setBattle(b => battleGift(b, event, e.gift!));
       return;
     }
@@ -122,21 +131,23 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     else if (game === "presidentes") setBattle(b => presidentsChat(b, event, e.text, e.at));
     else if (game === "palavra") setWord(w => wordChat(w, event, e.text, e.at));
     else if (game === "mira") setMira(m => miraChat(m, event, e.text));
+    else if (game === "clubes") setClubs(c => clubChat(c, event, e.text));
     else if (cooldown.current.allow(user, e.at)) setBattle(b => battleChat(b, event, e.text));
   }, [clean, recorder.record]);
   const hub = useChatHub(onEvent);
-  const phase: Phase = active === "corrida" ? race.phase : active === "palavra" ? word.phase : active === "mira" ? mira.phase : battle.phase;
-  const players = active === "corrida" ? race.runners.length : active === "palavra" ? word.viewers.length : active === "mira" ? mira.players.length : battle.players.length;
+  const phase: Phase = active === "corrida" ? race.phase : active === "palavra" ? word.phase : active === "mira" ? mira.phase : active === "clubes" ? clubs.phase : battle.phase;
+  const players = active === "corrida" ? race.runners.length : active === "palavra" ? word.viewers.length : active === "mira" ? mira.players.length : active === "clubes" ? activeClubs(clubs).length : battle.players.length;
   const resultName = active === "corrida" ? ranking(race)[0]?.nickname ?? "Sem vencedor"
     : active === "palavra" ? word.winner?.nickname ?? "Tempo esgotado"
       : active === "mira" ? mira.winner ?? "Sem vencedor"
-        : battle.winner ? battle.duel ? battle.winner === "empate" ? "Empate" : battle.duel.config.names[battle.winner] : battle.winner === "empate" ? "Empate" : `Time ${battle.winner}` : "Partida encerrada";
+        : active === "clubes" ? clubs.winner ?? "Sem vencedor"
+          : battle.winner ? battle.duel ? battle.winner === "empate" ? "Empate" : battle.duel.config.names[battle.winner] : battle.winner === "empate" ? "Empate" : `Time ${battle.winner}` : "Partida encerrada";
 
   useEffect(() => {
     if (clean) return;
     if (phase === "running" && !recordingMatch.current) {
       recordingMatch.current = true;
-      void recorder.begin(active as "batalha" | "corrida" | "presidentes" | "palavra" | "mira", Math.min(50, players));
+      void recorder.begin(active as "batalha" | "corrida" | "presidentes" | "palavra" | "mira" | "clubes", Math.min(50, players));
     }
     if (phase === "ended" && recordingMatch.current) { recordingMatch.current = false; void recorder.finish(resultName, Math.min(50, players)); }
   }, [clean, phase, active, players, resultName, recorder.begin, recorder.finish]);

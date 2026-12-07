@@ -19,7 +19,7 @@ export type SavedLiveEvent = LiveEventInput & {
 
 export type SavedLiveMatch = {
   id: string;
-  game: "batalha" | "corrida" | "presidentes" | "palavra" | "mira";
+  game: "batalha" | "corrida" | "presidentes" | "palavra" | "mira" | "clubes";
   status: "running" | "ended";
   winner: string | null;
   participants: number;
