@@ -315,7 +315,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     {phase === "paused" && <div className="pause-overlay"><Pause />PAUSADO</div>}
     <div className="game-chat-overlay">{hub.feed.slice(-3).map(e => <p key={e.id}><b>{e.nickname}</b> {e.text}{e.platform === "simulador" && <small> · teste</small>}</p>)}</div>
   </div>;
-  const shownScene = previewMode && !clean ? <TestPreview active={active} format={format} zoom={zoom} config={presidentConfig} raceCommands={raceCommands} theme={theme} actions={previewActions} /> : scene;
+  const shownScene = previewMode && !clean ? <TestPreview active={active} format={format} zoom={zoom} config={presidentConfig} raceCommands={raceCommands} theme={theme} actions={previewActions} clubNames={clubNames} clubConfig={clubConfig} /> : scene;
   if (clean) return <div className={`clean-game clean-${format}`}>{shownScene}<span className="broadcast-connection">{hub.status === "on" ? "CHAT CONECTADO" : "AGUARDANDO CONEXÃO"}</span></div>;
 
   return <div className="app-shell"><LiveSidebar active="games" /><main className="main-shell interaction-main">
