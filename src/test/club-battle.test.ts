@@ -20,7 +20,8 @@ describe("Batalha de Clubes", () => {
     const event = normalizeTikfinity({ event: "gift", data: { uniqueId: "ana", nickname: "Ana", giftName: "Rosa", repeatCount: 3, diamondCount: 10, repeatEnd: true } });
     expect(event?.gift).toEqual({ name: "Rosa", count: 3, diamonds: 10 });
     let s = support(newClubBattle(["Corinthians", "Palmeiras"]), "tiktok:ana", "Corinthians");
-    s = clubGift(s, { user: "tiktok:ana", nickname: "Ana" }, event!.gift!);
+    if (!event?.gift) throw new Error("Presente não normalizado");
+    s = clubGift(s, { user: "tiktok:ana", nickname: "Ana" }, event.gift);
     expect(s.clubs[0]?.roundScore).toBe(30);
   });
 
@@ -83,7 +84,7 @@ describe("Batalha de Clubes", () => {
     let s = newClubBattle(["A", "B", "C", "D", "E", "F"], { advanceCount: 3, tieBreakSeconds: 30 });
     const users = ["a", "b", "c", "d", "e", "f"];
     const names = ["A", "B", "C", "D", "E", "F"];
-    names.forEach((name, i) => { s = support(s, users[i]!, name); });
+    names.forEach((name, i) => { const user = users[i]; if (user) s = support(s, user, name); });
     s = finish(s);
     expect(s.tiePoolIds).toHaveLength(6);
     s = gift(s, "a", 60);

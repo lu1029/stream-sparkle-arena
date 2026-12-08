@@ -118,13 +118,14 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     const user = `${e.platform}:${e.user}`;
     const event = { ...e, user };
     const game = current.current.active;
-    if (e.gift) {
-      if (game === "corrida") setRace(r => raceGift(r, event, e.gift!));
-      else if (game === "presidentes") setBattle(b => presidentsGift(b, event, e.gift!, e.at));
-      else if (game === "palavra") setWord(w => wordGift(w, event, e.gift!));
-      else if (game === "mira") setMira(m => miraGift(m, event, e.gift!));
-      else if (game === "clubes") setClubs(c => clubGift(c, event, e.gift!));
-      else setBattle(b => battleGift(b, event, e.gift!));
+    const gift = e.gift;
+    if (gift) {
+      if (game === "corrida") setRace(r => raceGift(r, event, gift));
+      else if (game === "presidentes") setBattle(b => presidentsGift(b, event, gift, e.at));
+      else if (game === "palavra") setWord(w => wordGift(w, event, gift));
+      else if (game === "mira") setMira(m => miraGift(m, event, gift));
+      else if (game === "clubes") setClubs(c => clubGift(c, event, gift));
+      else setBattle(b => battleGift(b, event, gift));
       return;
     }
     if (game === "corrida") setRace(r => raceChat(r, event, e.text, current.current.settings.raceCommands));
@@ -155,12 +156,13 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     localStorage.setItem("livescope-format", format);
     localStorage.setItem("livescope-zoom", zoom);
     localStorage.setItem("livescope-game-settings", JSON.stringify(settings));
-  }, [format, zoom, presidentConfig, raceCommands, miraTeams, wordBank]);
+  }, [format, zoom, presidentConfig, raceCommands, miraTeams, wordBank, clubNames, clubConfig]);
 
   const setPhase = (next: Phase) => {
     if (active === "corrida") setRace(r => ({ ...r, phase: next }));
     else if (active === "palavra") setWord(w => ({ ...w, phase: next }));
     else if (active === "mira") setMira(m => ({ ...m, phase: next }));
+    else if (active === "clubes") setClubs(c => ({ ...c, phase: next }));
     else setBattle(b => ({ ...b, phase: next }));
   };
   const reset = () => {
@@ -169,6 +171,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     else if (active === "presidentes") { setBattle(newPresidents(presidentConfig)); setRemaining(duration); }
     else if (active === "palavra") setWord(nextWord(word));
     else if (active === "mira") setMira(newMira(miraTeams));
+    else if (active === "clubes") setClubs(newClubBattle(clubNames, clubConfig));
     else { setBattle(newBattle(hp)); setRemaining(duration); }
   };
   const start = () => { if (phase !== "lobby" && phase !== "paused") return; setCount(3); setPhase("countdown"); };
@@ -191,6 +194,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
       if (active === "corrida") setRace(r => raceTick(r, dt));
       else if (active === "palavra") setWord(w => wordTick(w, dt));
       else if (active === "mira") setMira(m => miraTick(m, dt));
+      else if (active === "clubes") setClubs(c => clubTick(c, dt));
       else if (active === "presidentes") { setBattle(b => presidentsTick(b, dt)); setRemaining(t => Math.max(0, t - dt)); }
       else setRemaining(t => Math.max(0, t - dt));
     }, 100);
@@ -217,16 +221,16 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
         const data = e.data as { type?: string; snapshot?: Snapshot };
         if (data.type !== "snapshot" || !data.snapshot) return;
         const s = data.snapshot; mirroredUntil.current = Date.now() + 1500;
-        setActive(s.active); setBattle(s.battle); setRace(s.race); setWord(s.word); setMira(s.mira);
+        setActive(s.active); setBattle(s.battle); setRace(s.race); setWord(s.word); setMira(s.mira); setClubs(s.clubs);
         setRemaining(s.remaining); setTheme(s.theme); setEffects(s.effects); setSkins(s.skins); setCount(s.count);
         setFormat(s.format); setZoom(s.zoom); setPresidentConfig(s.settings.president); setRaceCommands(s.settings.raceCommands);
-        setMiraTeams(s.settings.miraTeams); setWordBank(s.settings.wordBank); setTransparent(s.transparent);
+        setMiraTeams(s.settings.miraTeams); setWordBank(s.settings.wordBank); setTransparent(s.transparent); setClubNames(s.settings.clubNames); setClubConfig(s.settings.clubConfig);
       };
       ch.postMessage({ type: "request" });
     } else ch.onmessage = e => { if (e.data?.type === "request") ch.postMessage({ type: "snapshot", snapshot: current.current }); };
     return () => { ch.close(); channel.current = null; };
   }, [clean]);
-  useEffect(() => { if (!clean) channel.current?.postMessage({ type: "snapshot", snapshot: current.current }); }, [clean, active, battle, race, word, mira, remaining, theme, effects, skins, count, format, zoom, presidentConfig, raceCommands, miraTeams, wordBank, transparent]);
+  useEffect(() => { if (!clean) channel.current?.postMessage({ type: "snapshot", snapshot: current.current }); }, [clean, active, battle, race, word, mira, remaining, theme, effects, skins, count, format, zoom, presidentConfig, raceCommands, miraTeams, wordBank, clubs, clubNames, clubConfig, transparent]);
   useEffect(() => { hub.connect(initialEndpoint, initialSource); return () => hub.disconnect(); }, [clean, hub.connect, hub.disconnect, initialEndpoint, initialSource]);
   useEffect(() => {
     if (clean && mirroredUntil.current > Date.now()) return;
@@ -252,6 +256,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
         if (current.current.active === "corrida") setRace(r => { for (let t = 0; t < seconds && r.phase === "running"; t += 0.1) r = raceTick(r, 0.1, () => 0.5); return r; });
         else if (current.current.active === "palavra") setWord(w => wordTick(w, seconds));
         else if (current.current.active === "mira") setMira(m => miraTick(m, seconds));
+        else if (current.current.active === "clubes") setClubs(c => clubTick(c, seconds));
         else { setBattle(b => presidentsTick(b, seconds)); setRemaining(t => Math.max(0, t - seconds)); }
       },
     };
@@ -268,11 +273,11 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
   };
   const joinBots = () => BOTS.forEach((name, i) => {
     const text = active === "corrida" ? raceCommands.enter : active === "palavra" ? ["bola", "gol", "campo", "sol", "mar", "queijo", "amigo", "filme"][i] ?? "bola"
-      : active === "mira" ? miraTeams[i % miraTeams.length] ?? "Flamengo" : active === "presidentes" ? i % 2 ? "22" : "13" : i % 2 ? "vermelho" : "azul";
+      : active === "clubes" ? clubNames[i % clubNames.length] ?? "Flamengo" : active === "mira" ? miraTeams[i % miraTeams.length] ?? "Flamengo" : active === "presidentes" ? i % 2 ? "22" : "13" : i % 2 ? "vermelho" : "azul";
     send(text, name);
   });
   const actionBots = () => BOTS.forEach((name, i) => {
-    if (active === "mira") sendGift(i % 2 ? "Donut" : "Rosa", i + 1, name);
+    if (active === "mira" || active === "clubes") sendGift(i % 2 ? "Donut" : "Rosa", i + 1, name);
     else if (active === "palavra") send(i === 0 ? (word.bank[word.entryIndex]?.answer ?? "futebol") : ["bola", "gol", "time", "cachorro"][i % 4] ?? "bola", name);
     else if (active === "presidentes") send(i % 2 ? "22" : "13", name);
     else send(active === "corrida" ? raceCommands.turbo : i % 3 ? "!atacar" : "!especial", name);
@@ -299,6 +304,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     return url.toString();
   };
   const applyCustomSettings = () => {
+    if (active === "clubes") { const names = clubText.split(",").map(v => v.trim()).filter(Boolean).slice(0, 32); if (new Set(names.map(v => v.toLowerCase())).size >= 2) { setClubNames(names); setClubs(newClubBattle(names, clubConfig)); setNotice("Clubes aplicados"); } else setNotice("Selecione pelo menos dois clubes diferentes."); }
     if (active === "mira") { const names = teamText.split(",").map(v => v.trim()).filter(Boolean).slice(0, 24); if (names.length >= 2) { setMiraTeams(names); setMira(newMira(names)); } else setNotice("Informe pelo menos dois times ou participantes."); }
     if (active === "palavra") {
       const answers = bankText.split(",").map(v => v.trim().toLowerCase()).filter(Boolean).slice(0, 100);
@@ -310,6 +316,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     {active === "corrida" ? <RaceTrack s={race} format={format} zoom={zoom} />
       : active === "palavra" ? <WordGame s={word} format={format} />
         : active === "mira" ? <MiraGame s={mira} format={format} transparent={transparent} />
+          : active === "clubes" ? <ClubBattleGame s={clubs} format={format} />
           : <BattleArena s={battle} theme={theme} effects={effects} skins={skins} remaining={remaining} format={format} zoom={zoom} />}
     {phase === "countdown" && <div className="countdown">{count}</div>}
     {phase === "paused" && <div className="pause-overlay"><Pause />PAUSADO</div>}
@@ -334,10 +341,10 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
     </div><aside className="command-desk"><div className="desk-heading"><small>CONTROLE DA PARTIDA</small><h2>Mesa de comando</h2><span className="test-mode">{previewMode ? "PRÉVIA ISOLADA" : hub.status === "on" ? "CONEXÃO AO VIVO" : "MODO DE TESTES"}</span></div>
       <section className="desk-section"><h3>Participante de teste</h3><Input aria-label="Nome do participante" value={nick} onChange={e => setNick(e.target.value)} />
         {(active === "batalha" || active === "presidentes") && <div className="team-selector">{(["azul", "vermelho"] as const).map(t => <Button key={t} variant={team === t ? "secondary" : "outline"} className={`tag-${t}`} onClick={() => setTeam(t)}>{active === "presidentes" ? presidentConfig.names[t] : `TIME ${t.toUpperCase()}`}</Button>)}</div>}
-        <Button variant="outline" className="w-full" onClick={() => send(active === "corrida" ? raceCommands.enter : active === "palavra" ? "bola" : active === "mira" ? miraTeams[0] ?? "Flamengo" : active === "presidentes" ? presidentConfig.commands[team] : team)}>Adicionar participante</Button>
-        <div className="test-actions"><Button variant="secondary" onClick={() => active === "mira" ? sendGift() : send(active === "corrida" ? "!acelerar" : active === "palavra" ? "gol" : active === "presidentes" ? presidentConfig.commands.attack : "!atacar")}><Swords />{active === "mira" ? "Presente na mira" : active === "palavra" ? "Novo palpite" : "Ataque"}</Button>
+        <Button variant="outline" className="w-full" onClick={() => send(active === "corrida" ? raceCommands.enter : active === "palavra" ? "bola" : active === "clubes" ? clubNames[0] ?? "Flamengo" : active === "mira" ? miraTeams[0] ?? "Flamengo" : active === "presidentes" ? presidentConfig.commands[team] : team)}>Adicionar participante</Button>
+        <div className="test-actions"><Button variant="secondary" onClick={() => (active === "mira" || active === "clubes") ? sendGift() : send(active === "corrida" ? "!acelerar" : active === "palavra" ? "gol" : active === "presidentes" ? presidentConfig.commands.attack : "!atacar")}><Swords />{active === "clubes" ? "Presentear clube" : active === "mira" ? "Presente na mira" : active === "palavra" ? "Novo palpite" : "Ataque"}</Button>
           {(active === "batalha" || active === "presidentes" || active === "corrida") && <Button variant="secondary" onClick={() => send(active === "corrida" ? "!pular" : active === "presidentes" ? presidentConfig.commands.defend : "!defender")}><Shield />{active === "corrida" ? "Pular" : "Defesa"}</Button>}
-          {active !== "mira" && active !== "palavra" && <Button variant="secondary" onClick={() => send(active === "corrida" ? raceCommands.turbo : active === "presidentes" ? presidentConfig.commands.special : "!especial")}><Zap />{active === "corrida" ? "Turbo" : "Especial"}</Button>}
+          {active !== "mira" && active !== "palavra" && active !== "clubes" && <Button variant="secondary" onClick={() => send(active === "corrida" ? raceCommands.turbo : active === "presidentes" ? presidentConfig.commands.special : "!especial")}><Zap />{active === "corrida" ? "Turbo" : "Especial"}</Button>}
         </div>
         {active === "corrida" && <div className="test-actions"><Button variant="outline" onClick={() => send("!esquerda")}>← Esquerda</Button><Button variant="outline" onClick={() => send("!direita")}>Direita →</Button></div>}
         <div className="test-actions"><Button size="sm" variant="ghost" onClick={joinBots}><Bot />8 participantes</Button><Button size="sm" variant="ghost" onClick={actionBots}><Zap />Ações de teste</Button></div>
@@ -351,6 +358,7 @@ export function GamesHub({ clean = false, initialGame = "batalha", initialSource
             {active === "corrida" && <label>Máx. participantes<Input type="number" min={2} max={50} value={max} onChange={e => setMax(Math.min(50, Math.max(2, Number(e.target.value))))} /></label>}
           </div>
           {active === "corrida" && <div className="settings-grid">{(["enter", "race", "turbo"] as const).map(key => <label key={key}>{{ enter: "Comando entrar", race: "Comando corrida", turbo: "Comando turbo" }[key]}<Input value={raceCommands[key]} onChange={e => setRaceCommands(c => ({ ...c, [key]: e.target.value }))} /></label>)}<label className="effects-toggle"><input type="checkbox" checked={raceCommands.commandsOnly} onChange={e => setRaceCommands(c => ({ ...c, commandsOnly: e.target.checked }))} /> Somente comandos entram</label></div>}
+          {active === "clubes" && <><label>Clubes (separados por vírgula)<textarea value={clubText} onChange={e => setClubText(e.target.value)} rows={4} /></label><label>Adicionar da biblioteca<select value="" onChange={e => { if (e.target.value) setClubText(text => [...new Set([...text.split(",").map(v => v.trim()).filter(Boolean), e.target.value])].join(", ")); }}><option value="">Selecionar clube</option>{CLUB_LIBRARY.map(c => <option key={c.name}>{c.name}</option>)}</select></label><div className="settings-grid">{(["roundSeconds", "tieBreakSeconds", "advanceCount", "pointsPerDiamond"] as const).map(key => <label key={key}>{{ roundSeconds: "Rodada (segundos)", tieBreakSeconds: "Desempate (segundos)", advanceCount: "Classificados (0 = automático)", pointsPerDiamond: "Pontos por diamante" }[key]}<Input type="number" min={key === "advanceCount" ? 0 : key === "pointsPerDiamond" ? 1 : 5} value={clubConfig[key]} onChange={e => setClubConfig(c => cleanClubConfig({ ...c, [key]: Number(e.target.value) }))} /></label>)}</div></>}
           {active === "palavra" && <label>Banco de palavras (separadas por vírgula)<textarea value={bankText} onChange={e => setBankText(e.target.value)} rows={4} /></label>}
           {active === "mira" && <><label>Times ou participantes (separados por vírgula)<textarea value={teamText} onChange={e => setTeamText(e.target.value)} rows={4} /></label><label className="effects-toggle"><input type="checkbox" checked={transparent} onChange={e => setTransparent(e.target.checked)} /> Fundo transparente para overlay</label></>}
           {active === "batalha" && <><label>Cenário<select value={theme} onChange={e => setTheme(e.target.value as ArenaTheme)}><option value="neon">Arena neon</option><option value="noite">Noite violeta</option><option value="vulcao">Vulcão</option></select></label><label className="effects-toggle"><input type="checkbox" checked={effects} onChange={e => setEffects(e.target.checked)} /> Efeitos de energia</label></>}

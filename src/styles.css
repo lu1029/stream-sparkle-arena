@@ -674,3 +674,39 @@ h1 { font-size: 29px; line-height: 1.25; font-weight: 650; margin: 0; }
 .mira-donors h3 { display: inline-flex; align-items: center; gap: 4px; color: #facc15; font: 800 10px var(--font-mono); }
 .mira-donors > div { display: inline-flex; align-items: center; gap: 5px; background: rgba(24, 24, 27, .85); border: 1px solid rgba(255, 255, 255, .15); padding: 3px 9px; border-radius: 999px; }
 .mira-eliminated { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 10px; color: #fca5a5; }
+
+/* Club elimination arena: shares the semantic broadcast palette. */
+.club-battle { position: relative; height: 100%; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 14px; background: var(--background); color: var(--foreground); overflow: hidden; }
+.club-stadium-lines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 12%, color-mix(in oklch, var(--scene-grass) 7%, transparent) 12% 24%); }
+.club-header, .club-arena-grid, .club-footer { position: relative; }
+.club-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0; }
+.club-header h2 { font-size: 20px; font-weight: 900; line-height: 1.2; margin: 5px 0; }
+.club-header span, .club-header small { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--primary); }
+.club-clock { text-align: center; min-width: 95px; padding: 8px; border-inline: 1px solid var(--border); }
+.club-clock b { display: block; font: 28px var(--font-mono); font-weight: 800; }
+.club-clock small, .club-clock span { justify-content: center; }
+.club-rule { max-width: 120px; font-size: 10px; color: var(--warning); }.club-rule b { display: block; }.club-rule span { font-size: 9px; color: var(--muted-foreground); margin-top: 5px; }
+.club-arena-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; flex: 1; min-height: 0; overflow-y: auto; align-content: center; }
+.club-card { position: relative; border: 1px solid var(--border); border-radius: 6px; background: var(--card); padding: 9px 6px; text-align: center; min-width: 0; }
+.club-crest { width: 40px; height: 45px; margin: 0 auto 4px; display: block; }.club-position { position: absolute; left: 7px; top: 6px; color: var(--muted-foreground); font: 9px var(--font-mono); }
+.club-card h3 { font-size: 11px; font-weight: 800; overflow-wrap: anywhere; line-height: 1.2; min-height: 26px; }.club-card strong { font: 20px var(--font-mono); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 4px; }.club-card strong svg { width: 13px; }.club-card small { font-size: 7px; color: var(--muted-foreground); display: block; margin-top: 5px; }
+.club-score-track { height: 3px; margin: 6px 0; background: var(--secondary); }.club-score-track i { height: 100%; display: block; background: var(--primary); transition: width .3s; }
+.club-card.is-danger { border-color: var(--destructive); }.club-danger-tag, .club-safe-tag { font-size: 6px; display: block; margin-top: 5px; color: var(--warning); }.club-safe-tag { color: var(--info); }.club-card.is-resting { opacity: .55; }.club-card.is-leaving { animation: club-leave 2.2s ease-in both; }
+.club-eliminated-stamp { position: absolute; inset: 0; background: color-mix(in oklch, var(--background) 85%, transparent); display: grid; place-items: center; color: var(--destructive); font-size: 13px; font-weight: 900; }
+.club-footer { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; padding-top: 10px; border-top: 1px solid var(--border); flex-shrink: 0; }.club-footer h3 { display: flex; gap: 5px; align-items: center; color: var(--muted-foreground); font-size: 8px; margin-bottom: 6px; }.club-footer h3 svg { width: 12px; height: 12px; }.club-live-ranking > div { display: flex; gap: 7px; font-size: 9px; margin-top: 4px; }.club-live-ranking strong { margin-left: auto; color: var(--primary); }.club-elimination-history > div { display: flex; flex-wrap: wrap; gap: 5px; font-size: 8px; color: var(--muted-foreground); }.club-how { display: none; }
+.club-tie-banner { position: relative; display: flex; align-items: center; gap: 10px; background: var(--warning-surface); border-left: 3px solid var(--warning); padding: 9px; color: var(--warning); font-size: 11px; }.club-tie-banner span { display: block; font-size: 9px; }.club-tie-banner strong { margin-left: auto; white-space: nowrap; }
+.club-notice, .club-gift-pop { position: absolute; left: 18px; right: 18px; bottom: 90px; pointer-events: none; font-size: 10px; text-align: center; background: var(--background); padding: 7px; border: 1px solid var(--primary); animation: club-notice 3s both; }.club-gift-pop { z-index: 3; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; color: var(--primary); }.club-gift-pop svg { width: 14px; }
+.club-champion { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--background); text-align: center; padding: 20px; }.club-champion > svg { color: var(--warning); width: 45px; height: 45px; }.club-champion .club-crest { width: 110px; height: 125px; }.club-champion h2 { font-size: 30px; font-weight: 900; }.club-champion small { color: var(--warning); font-size: 12px; }.club-champion p, .club-champion span { font-size: 12px; color: var(--muted-foreground); }
+.club-battle.format-celular .club-header { flex-wrap: wrap; }.club-battle.format-celular .club-rule { display: none; }.club-battle.format-celular .club-arena-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.club-battle.format-celular .club-footer { grid-template-columns: 1fr; }.club-battle.format-celular .club-elimination-history { max-height: 60px; overflow-y: auto; }
+.club-arena-grid.is-crowded { grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: start; }.club-arena-grid.is-crowded .club-crest { width: 26px; height: 30px; }.club-arena-grid.is-crowded .club-card strong { font-size: 14px; }.club-battle.format-celular .club-arena-grid.is-crowded { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@keyframes club-leave { to { opacity: 0; transform: scale(.85); } } @keyframes club-notice { 0%,80% { opacity: 1; } 100% { opacity: 0; } }
+.club-arena-grid { align-content: start; grid-auto-rows: minmax(125px, 1fr); }
+.club-battle.format-celular .club-arena-grid { grid-auto-rows: minmax(100px, 1fr); }
+.club-battle.format-celular .club-card { padding: 5px; }
+.club-battle.format-celular .club-crest { width: 25px; height: 28px; }
+.club-battle.format-celular .club-card h3 { min-height: 14px; font-size: 10px; }
+.club-battle.format-celular .club-card strong { font-size: 16px; }
+.club-battle.format-celular .club-header h2 { font-size: 17px; }
+.club-battle.format-celular .club-clock b { font-size: 24px; }
+.club-battle.format-celular .club-footer { gap: 6px; }
+@media(max-width:600px) { .broadcast-settings { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 12px; }.broadcast-settings > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }.broadcast-settings > label { display: flex; align-items: center; gap: 8px; font-size: 12px; }.interaction-header h1 { font-size: 22px; }.club-battle + .game-chat-overlay { bottom: 125px; } }

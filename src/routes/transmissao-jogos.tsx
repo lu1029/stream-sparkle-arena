@@ -7,7 +7,7 @@ export const Route = createFileRoute("/transmissao-jogos")({
     jogo: z.enum(["batalha", "corrida", "presidentes", "palavra", "mira", "clubes"]).optional(),
     formato: z.enum(["pc", "celular"]).optional(),
     zoom: z.enum(["distante", "normal", "proximo", "muito-proximo"]).optional(),
-    ajustes: z.string().max(4000).optional(),
+    ajustes: z.preprocess(value => value && typeof value === "object" ? JSON.stringify(value) : value, z.string().max(20000).optional()),
     origem: z.enum(["tikfinity", "streamerbot"]).optional(),
     conexao: z
       .string()

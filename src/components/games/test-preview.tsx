@@ -27,7 +27,7 @@ export function TestPreview({ active, format, zoom, config, raceCommands, theme,
   useEffect(() => {
     setBattle(active === "presidentes" ? newPresidents(config) : newBattle());
     setRace(newRace()); setWord(newWord()); setMira(newMira()); setClubs(newClubBattle(clubNames, clubConfig));
-  }, [active, config]);
+  }, [active, config, clubNames, clubConfig]);
   useEffect(() => {
     const command = (nickname: string, text: string) => {
       const ev = { user: `preview:${nickname.toLowerCase()}`, nickname };

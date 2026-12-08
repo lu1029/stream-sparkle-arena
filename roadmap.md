@@ -49,8 +49,13 @@
 - [ ] Validar eventos reais de @lblive0 no TikFinity e no OBS — depende dos aplicativos no computador do streamer.
 
 ## Evolução da batalha de clubes
-- [ ] Criar batalha eliminatória com biblioteca expansível de clubes brasileiros e seleção pelo administrador.
-- [ ] Pontuar presentes por diamantes, com configuração de rodada, desempate, classificados e multiplicador.
-- [ ] Automatizar eliminação do menor, desempates sucessivos sem sorteio, histórico e campeão.
-- [ ] Criar arena visual animada, telas limpas PC/celular e prévia isolada.
-- [ ] Integrar chat, presentes, bots, histórico privado e testes das regras.
+- [x] Criar batalha eliminatória com biblioteca expansível de clubes brasileiros e seleção pelo administrador.
+- [x] Pontuar presentes por diamantes, com configuração de rodada, desempate, classificados e multiplicador.
+- [x] Automatizar eliminação do menor, desempates sucessivos sem sorteio, histórico e campeão.
+- [x] Criar arena visual animada, telas limpas PC/celular e prévia isolada.
+- [x] Integrar chat, presentes, bots e testes das regras.
+- [ ] Revalidar salvamento autenticado e IA da Batalha de Clubes — precisa de uma sessão de teste e nova rodada de verificação.
+
+## Verificação solicitada no celular
+- [x] Reproduzir e corrigir falhas da Central em 390 × 710; testar Arena com mensagens TikFinity artificiais.
+- [ ] Confirmar eventos reais — o celular e este ambiente não acessam o TikFinity do computador do streamer.

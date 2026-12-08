@@ -44,3 +44,4 @@ use the editor.
 - The clean game route mirrors same-origin tabs through BroadcastChannel only; OBS is a separate browser process and runs its own local WebSocket session, not an assumed cross-process mirror.
 - Use the development-only window.__game.state(), command(nickname, text), start(), and sim(seconds) hooks plus canvas[data-scene-ready] to verify games without relying on software-rendered frame timing.
 - Scene materials resolve semantic CSS tokens through a canvas color conversion; keep visual colors in the global stylesheet.
+- Include each game's state and settings in the shared snapshot and OBS URL validation; otherwise larger club configurations can break transmission loading.
