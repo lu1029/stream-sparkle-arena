@@ -45,3 +45,5 @@ use the editor.
 - Use the development-only window.__game.state(), command(nickname, text), start(), and sim(seconds) hooks plus canvas[data-scene-ready] to verify games without relying on software-rendered frame timing.
 - Scene materials resolve semantic CSS tokens through a canvas color conversion; keep visual colors in the global stylesheet.
 - Include each game's state and settings in the shared snapshot and OBS URL validation; otherwise larger club configurations can break transmission loading.
+- Chat narration uses the browser's built-in speech synthesis, never paid TTS; the owner has no budget for credits or voice services.
+- Chat-driven live effects (party, spotlight, polls) are decided in src/lib/chat-voice.ts and mirrored from the Studio to the Panel via the livescope-control BroadcastChannel.

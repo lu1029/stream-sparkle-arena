@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LiveSidebar } from "./live-sidebar";
+import { ChatControl } from "./chat-control";
 import { cleanHandle, isTikfinityUrl } from "@/lib/live-studio";
 import { listLiveHistory } from "@/lib/live-history.functions";
 import { formatEventsForAI } from "@/lib/live-history";
@@ -114,6 +115,7 @@ export function LiveStudio() {
             <ol className="studio-steps"><li>No TikFinity, abra <strong>Widgets → Chat</strong>.</li><li>Copie o link do widget.</li><li>Cole aqui e o chat da sua live aparece em tempo real.</li></ol>
             <div className="studio-row"><Input aria-label="Link do widget de chat" placeholder="https://widgets.tikfinity.com/..." value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} /><Button onClick={saveChat}>Mostrar chat</Button></div></>}
         </section>
+        <ChatControl />
         <section className="studio-card studio-ai">
           <div className="studio-card-head"><Sparkles /><h2>Coach de engajamento com IA</h2></div>
           <p className="studio-hint">Use os eventos guardados pelo app ou cole comentários manualmente. A IA resume os momentos marcantes, aponta quem agradecer e sugere ações com frases prontas.</p>

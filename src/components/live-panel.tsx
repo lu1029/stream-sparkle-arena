@@ -11,6 +11,7 @@ import { isPixggOverlayUrl, pixggQr } from '@/lib/pixgg';
 import { getPixggOverlay } from '@/lib/pixgg.functions';
 import { useChatHub } from '@/hooks/use-chat-hub';
 import { MessageCircle } from 'lucide-react';
+import { LiveEffects } from './chat-control';
 
 // Panel-only placement of TikFinity's content (drawn at the iframe's top-left) inside each fixed box: absolute scale and offset in canvas px.
 const place: Record<string, { scale: number; x: number; y: number }> = { timer: { scale: 2.4, x: -412, y: 153 }, followers: { scale: 1.2, x: 24, y: 22 }, likes: { scale: 0.56, x: 1, y: 0 }, 'last-follower': { scale: 1.9, x: 61, y: -3 } };
@@ -70,7 +71,7 @@ export function LivePanel() {
                 {widget ? <><span className="slot-label">{widget.name}</span><div className="slot-clip"><iframe key={round} src={widget.url} title={widget.name} allow="autoplay" referrerPolicy="strict-origin-when-cross-origin" style={{ width: widget.width, height: widget.height, top: 0, left: 0, transformOrigin: '0 0', transform: `translate(${pos.x}px, ${pos.y}px) scale(${pos.scale})` }} /></div></> : slot.id === 'qr' ? <a href={pixggQr.donationUrl} target="_blank" rel="noopener noreferrer" className="qr-original"><img src={pixggQr.url} alt="QR Code PixGG de LBlive para enviar uma doação e mensagem" /></a> : overlay ? <div className="slot-clip"><iframe key={round} src={overlay} title="Alerta PixGG" allow="autoplay" referrerPolicy="no-referrer" className="pixgg-alert-frame" onLoad={() => setLoaded(true)} /></div> : <div className="donate-callout"><Gift /><h3>FORTALEÇA<br />NO DONATE<span>.</span></h3><p>Sua mensagem também<br />faz parte dessa live.</p><span>PIXGG.COM/LBLIVE</span></div>}
               </section>;
             })}
-            {showChat && <div className="stage-chat" aria-label="Chat ao vivo" aria-live="polite"><div className="stage-chat-head"><MessageCircle /> CHAT AO VIVO<small>{hub.status === 'on' ? 'conectado' : hub.status === 'off' ? 'desligado' : 'conectando ao TikFinity…'}</small></div>{hub.feed.length === 0 ? <p className="stage-chat-empty">Mande um oi no chat! 👋</p> : hub.feed.slice(-4).map(e => <div key={e.id} className="stage-chat-line"><b>{e.nickname}</b> {e.text}</div>)}</div>}<div className="timer-ring" aria-hidden="true" /><div className="community-strip"><Heart /><span>CADA INTERAÇÃO CONTA.</span><Gift /><span>VAMOS MANTER A LIVE VIVA.</span></div>
+            {showChat && <div className="stage-chat" aria-label="Chat ao vivo" aria-live="polite"><div className="stage-chat-head"><MessageCircle /> CHAT AO VIVO<small>{hub.status === 'on' ? 'conectado' : hub.status === 'off' ? 'desligado' : 'conectando ao TikFinity…'}</small></div>{hub.feed.length === 0 ? <p className="stage-chat-empty">Mande um oi no chat! 👋</p> : hub.feed.slice(-4).map(e => <div key={e.id} className="stage-chat-line"><b>{e.nickname}</b> {e.text}</div>)}</div>}<LiveEffects /><div className="timer-ring" aria-hidden="true" /><div className="community-strip"><Heart /><span>CADA INTERAÇÃO CONTA.</span><Gift /><span>VAMOS MANTER A LIVE VIVA.</span></div>
             <div className="broadcast-footer"><span>LB<span className="text-primary">LIVE</span></span><small>OBRIGADO POR FAZER PARTE.</small></div>
           </div>
         </div>

@@ -61,7 +61,7 @@
 - [ ] Confirmar eventos reais — o celular e este ambiente não acessam o TikFinity do computador do streamer.
 
 ## Voz gratuita e controle da live pelo chat
-- [ ] Voz do navegador para comentários e presentes, fila e moderação, sem serviços pagos.
-- [ ] Interações gerais: destaque, celebração e enquetes sob autorização do streamer.
-- [ ] Integrar no Estúdio, no Painel e nos Jogos; verificar celular e mensagens TikFinity artificiais.
+- [x] Voz do navegador para comentários e presentes, fila e moderação, sem serviços pagos.
+- [x] Interações gerais: destaque, celebração e enquetes sob autorização do streamer.
+- [x] Integrar no Estúdio, no Painel e nos Jogos; verificar celular e mensagens TikFinity artificiais.
 - [ ] Confirmar áudio e eventos reais no aparelho do streamer — depende do TikFinity e da saída de áudio local.
