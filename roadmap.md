@@ -65,3 +65,13 @@
 - [x] Interações gerais: destaque, celebração e enquetes sob autorização do streamer.
 - [x] Integrar no Estúdio, no Painel e nos Jogos; verificar celular e mensagens TikFinity artificiais.
 - [ ] Confirmar áudio e eventos reais no aparelho do streamer — depende do TikFinity e da saída de áudio local.
+
+## LiveScope 2.0 — implementação por etapas
+- [ ] Fase 1: início operacional, navegação expansível e navegação inferior para iPhone; preservar telas existentes.
+- [ ] Fase 2: chat nativo compartilhado, central de eventos e expansão autorizada dos conectores (Kick/Twitch dependem de configuração de provedores).
+- [ ] Fase 3: filas independentes de TTS, controles de áudio, galeria de alertas e permissões.
+- [ ] Fase 4: LB MUSIC, fila persistida e Spotify OAuth/Connect (depende de autorização e requisitos da conta Spotify).
+- [ ] Fase 5: ampliar jogos funcionais, pontuação e histórico sem substituir os seis existentes.
+- [ ] Fase 6: automações e widgets independentes com acesso protegido e atualização entre dispositivos.
+- [ ] Fase 7: relatórios e estatísticas com eventos reais.
+- [ ] Fase 8: testes das etapas, segurança e confirmação real no iPhone/TikFinity/OBS.

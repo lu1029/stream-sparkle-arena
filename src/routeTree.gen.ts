@@ -12,9 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AoVivoRouteImport } from './routes/ao-vivo'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as IntegracoesRouteImport } from './routes/integracoes'
 import { Route as JogosRouteImport } from './routes/jogos'
+import { Route as MusicaRouteImport } from './routes/musica'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as PresentesRouteImport } from './routes/presentes'
 import { Route as TransmissaoJogosRouteImport } from './routes/transmissao-jogos'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as ApiLiveInsightsRouteImport } from './routes/api/live-insights'
@@ -33,9 +38,24 @@ const AoVivoRoute = AoVivoRouteImport.update({
   path: '/ao-vivo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiagnosticoRoute = DiagnosticoRouteImport.update({
+  id: '/diagnostico',
+  path: '/diagnostico',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegracoesRoute = IntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JogosRoute = JogosRouteImport.update({
@@ -43,9 +63,19 @@ const JogosRoute = JogosRouteImport.update({
   path: '/jogos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MusicaRoute = MusicaRouteImport.update({
+  id: '/musica',
+  path: '/musica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelRoute = PainelRouteImport.update({
   id: '/painel',
   path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PresentesRoute = PresentesRouteImport.update({
+  id: '/presentes',
+  path: '/presentes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransmissaoJogosRoute = TransmissaoJogosRouteImport.update({
@@ -67,9 +97,14 @@ const ApiLiveInsightsRoute = ApiLiveInsightsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ao-vivo': typeof AoVivoRoute
+  '/chat': typeof ChatRoute
+  '/diagnostico': typeof DiagnosticoRoute
   '/entrar': typeof EntrarRoute
+  '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
+  '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
@@ -77,9 +112,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ao-vivo': typeof AoVivoRoute
+  '/chat': typeof ChatRoute
+  '/diagnostico': typeof DiagnosticoRoute
   '/entrar': typeof EntrarRoute
+  '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
+  '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
@@ -89,9 +129,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ao-vivo': typeof AoVivoRoute
+  '/chat': typeof ChatRoute
+  '/diagnostico': typeof DiagnosticoRoute
   '/entrar': typeof EntrarRoute
+  '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
+  '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
@@ -101,9 +146,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ao-vivo'
+    | '/chat'
+    | '/diagnostico'
     | '/entrar'
+    | '/integracoes'
     | '/jogos'
+    | '/musica'
     | '/painel'
+    | '/presentes'
     | '/transmissao-jogos'
     | '/historico'
     | '/api/live-insights'
@@ -111,9 +161,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ao-vivo'
+    | '/chat'
+    | '/diagnostico'
     | '/entrar'
+    | '/integracoes'
     | '/jogos'
+    | '/musica'
     | '/painel'
+    | '/presentes'
     | '/transmissao-jogos'
     | '/historico'
     | '/api/live-insights'
@@ -122,9 +177,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/ao-vivo'
+    | '/chat'
+    | '/diagnostico'
     | '/entrar'
+    | '/integracoes'
     | '/jogos'
+    | '/musica'
     | '/painel'
+    | '/presentes'
     | '/transmissao-jogos'
     | '/_authenticated/historico'
     | '/api/live-insights'
@@ -134,9 +194,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AoVivoRoute: typeof AoVivoRoute
+  ChatRoute: typeof ChatRoute
+  DiagnosticoRoute: typeof DiagnosticoRoute
   EntrarRoute: typeof EntrarRoute
+  IntegracoesRoute: typeof IntegracoesRoute
   JogosRoute: typeof JogosRoute
+  MusicaRoute: typeof MusicaRoute
   PainelRoute: typeof PainelRoute
+  PresentesRoute: typeof PresentesRoute
   TransmissaoJogosRoute: typeof TransmissaoJogosRoute
   ApiLiveInsightsRoute: typeof ApiLiveInsightsRoute
 }
@@ -164,11 +229,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AoVivoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagnostico': {
+      id: '/diagnostico'
+      path: '/diagnostico'
+      fullPath: '/diagnostico'
+      preLoaderRoute: typeof DiagnosticoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entrar': {
       id: '/entrar'
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integracoes': {
+      id: '/integracoes'
+      path: '/integracoes'
+      fullPath: '/integracoes'
+      preLoaderRoute: typeof IntegracoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jogos': {
@@ -178,11 +264,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JogosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/musica': {
+      id: '/musica'
+      path: '/musica'
+      fullPath: '/musica'
+      preLoaderRoute: typeof MusicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel': {
       id: '/painel'
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/presentes': {
+      id: '/presentes'
+      path: '/presentes'
+      fullPath: '/presentes'
+      preLoaderRoute: typeof PresentesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transmissao-jogos': {
@@ -224,9 +324,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AoVivoRoute: AoVivoRoute,
+  ChatRoute: ChatRoute,
+  DiagnosticoRoute: DiagnosticoRoute,
   EntrarRoute: EntrarRoute,
+  IntegracoesRoute: IntegracoesRoute,
   JogosRoute: JogosRoute,
+  MusicaRoute: MusicaRoute,
   PainelRoute: PainelRoute,
+  PresentesRoute: PresentesRoute,
   TransmissaoJogosRoute: TransmissaoJogosRoute,
   ApiLiveInsightsRoute: ApiLiveInsightsRoute,
 }

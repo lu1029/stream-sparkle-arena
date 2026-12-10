@@ -47,3 +47,5 @@ use the editor.
 - Include each game's state and settings in the shared snapshot and OBS URL validation; otherwise larger club configurations can break transmission loading.
 - Chat narration uses the browser's built-in speech synthesis, never paid TTS; the owner has no budget for credits or voice services.
 - Chat-driven live effects (party, spotlight, polls) are decided in src/lib/chat-voice.ts and mirrored from the Studio to the Panel via the livescope-control BroadcastChannel.
+- The root owns the browser-safe live-session provider for Dashboard, Chat, and Gifts; local connection and recent events survive client navigation, while the existing Studio and games retain their separate command sessions until explicitly unified.
+- Keep the home dashboard operational and widget diagnostics at /diagnostico; stage unavailable integrations explicitly rather than presenting future modules as connected or playable.
