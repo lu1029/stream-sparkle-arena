@@ -75,3 +75,9 @@
 - [ ] Fase 6: automações e widgets independentes com acesso protegido e atualização entre dispositivos.
 - [ ] Fase 7: relatórios e estatísticas com eventos reais.
 - [ ] Fase 8: testes das etapas, segurança e confirmação real no iPhone/TikFinity/OBS.
+
+## Finalização e categoria Live Ranking solicitadas em 11/12
+- [ ] Criar categoria Live Ranking com câmera acima e Top Likes/Top Presentes originais abaixo, como na referência.
+- [ ] Preparar transmissão limpa e coleção OBS sem dados fictícios.
+- [ ] Concluir a validação da sessão compartilhada entre Início, Chat e Presentes.
+- [ ] Executar testes de regressão, conferir celular/computador e atualizar pendências reais.

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { AudioLines, ChevronLeft, ChevronRight, Gamepad2, Gift, History, House, ListChecks, MessageSquare, Monitor, Music2, Radio, Settings2, Sparkles } from 'lucide-react';
+import { AudioLines, ChevronLeft, ChevronRight, Gamepad2, Gift, History, House, ListChecks, MessageSquare, Monitor, Music2, Radio, Settings2, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-export type LiveSection = 'dashboard' | 'diagnostics' | 'panel' | 'studio' | 'games' | 'history' | 'chat' | 'gifts' | 'music' | 'settings';
+export type LiveSection = 'dashboard' | 'diagnostics' | 'panel' | 'studio' | 'games' | 'history' | 'chat' | 'gifts' | 'music' | 'settings' | 'ranking';
 const items = [
   { key: 'dashboard', to: '/', label: 'Início', icon: House },
   { key: 'studio', to: '/ao-vivo', label: 'Central ao vivo', icon: Radio },
@@ -11,6 +11,7 @@ const items = [
   { key: 'music', to: '/musica', label: 'LB MUSIC', icon: Music2 },
   { key: 'games', to: '/jogos', label: 'Arena de jogos', icon: Gamepad2 },
   { key: 'panel', to: '/painel', label: 'Overlays e widgets', icon: Monitor },
+  { key: 'ranking', to: '/live-ranking', label: 'Live Ranking', icon: Trophy },
   { key: 'history', to: '/historico', label: 'Histórico', icon: History },
   { key: 'diagnostics', to: '/diagnostico', label: 'Diagnóstico', icon: ListChecks },
   { key: 'settings', to: '/integracoes', label: 'Integrações', icon: Settings2 },

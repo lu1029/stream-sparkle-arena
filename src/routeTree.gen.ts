@@ -17,10 +17,12 @@ import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as IntegracoesRouteImport } from './routes/integracoes'
 import { Route as JogosRouteImport } from './routes/jogos'
+import { Route as LiveRankingRouteImport } from './routes/live-ranking'
 import { Route as MusicaRouteImport } from './routes/musica'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PresentesRouteImport } from './routes/presentes'
 import { Route as TransmissaoJogosRouteImport } from './routes/transmissao-jogos'
+import { Route as TransmissaoRankingRouteImport } from './routes/transmissao-ranking'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as ApiLiveInsightsRouteImport } from './routes/api/live-insights'
 
@@ -63,6 +65,11 @@ const JogosRoute = JogosRouteImport.update({
   path: '/jogos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveRankingRoute = LiveRankingRouteImport.update({
+  id: '/live-ranking',
+  path: '/live-ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MusicaRoute = MusicaRouteImport.update({
   id: '/musica',
   path: '/musica',
@@ -81,6 +88,11 @@ const PresentesRoute = PresentesRouteImport.update({
 const TransmissaoJogosRoute = TransmissaoJogosRouteImport.update({
   id: '/transmissao-jogos',
   path: '/transmissao-jogos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransmissaoRankingRoute = TransmissaoRankingRouteImport.update({
+  id: '/transmissao-ranking',
+  path: '/transmissao-ranking',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
@@ -102,10 +114,12 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/live-ranking': typeof LiveRankingRoute
   '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
   '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/transmissao-ranking': typeof TransmissaoRankingRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
@@ -117,10 +131,12 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/live-ranking': typeof LiveRankingRoute
   '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
   '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/transmissao-ranking': typeof TransmissaoRankingRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
@@ -134,10 +150,12 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/integracoes': typeof IntegracoesRoute
   '/jogos': typeof JogosRoute
+  '/live-ranking': typeof LiveRankingRoute
   '/musica': typeof MusicaRoute
   '/painel': typeof PainelRoute
   '/presentes': typeof PresentesRoute
   '/transmissao-jogos': typeof TransmissaoJogosRoute
+  '/transmissao-ranking': typeof TransmissaoRankingRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/api/live-insights': typeof ApiLiveInsightsRoute
 }
@@ -151,10 +169,12 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/integracoes'
     | '/jogos'
+    | '/live-ranking'
     | '/musica'
     | '/painel'
     | '/presentes'
     | '/transmissao-jogos'
+    | '/transmissao-ranking'
     | '/historico'
     | '/api/live-insights'
   fileRoutesByTo: FileRoutesByTo
@@ -166,10 +186,12 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/integracoes'
     | '/jogos'
+    | '/live-ranking'
     | '/musica'
     | '/painel'
     | '/presentes'
     | '/transmissao-jogos'
+    | '/transmissao-ranking'
     | '/historico'
     | '/api/live-insights'
   id:
@@ -182,10 +204,12 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/integracoes'
     | '/jogos'
+    | '/live-ranking'
     | '/musica'
     | '/painel'
     | '/presentes'
     | '/transmissao-jogos'
+    | '/transmissao-ranking'
     | '/_authenticated/historico'
     | '/api/live-insights'
   fileRoutesById: FileRoutesById
@@ -199,10 +223,12 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   IntegracoesRoute: typeof IntegracoesRoute
   JogosRoute: typeof JogosRoute
+  LiveRankingRoute: typeof LiveRankingRoute
   MusicaRoute: typeof MusicaRoute
   PainelRoute: typeof PainelRoute
   PresentesRoute: typeof PresentesRoute
   TransmissaoJogosRoute: typeof TransmissaoJogosRoute
+  TransmissaoRankingRoute: typeof TransmissaoRankingRoute
   ApiLiveInsightsRoute: typeof ApiLiveInsightsRoute
 }
 
@@ -264,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JogosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live-ranking': {
+      id: '/live-ranking'
+      path: '/live-ranking'
+      fullPath: '/live-ranking'
+      preLoaderRoute: typeof LiveRankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/musica': {
       id: '/musica'
       path: '/musica'
@@ -290,6 +323,13 @@ declare module '@tanstack/react-router' {
       path: '/transmissao-jogos'
       fullPath: '/transmissao-jogos'
       preLoaderRoute: typeof TransmissaoJogosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transmissao-ranking': {
+      id: '/transmissao-ranking'
+      path: '/transmissao-ranking'
+      fullPath: '/transmissao-ranking'
+      preLoaderRoute: typeof TransmissaoRankingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/historico': {
@@ -329,10 +369,12 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   IntegracoesRoute: IntegracoesRoute,
   JogosRoute: JogosRoute,
+  LiveRankingRoute: LiveRankingRoute,
   MusicaRoute: MusicaRoute,
   PainelRoute: PainelRoute,
   PresentesRoute: PresentesRoute,
   TransmissaoJogosRoute: TransmissaoJogosRoute,
+  TransmissaoRankingRoute: TransmissaoRankingRoute,
   ApiLiveInsightsRoute: ApiLiveInsightsRoute,
 }
 export const routeTree = rootRouteImport

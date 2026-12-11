@@ -49,3 +49,4 @@ use the editor.
 - Chat-driven live effects (party, spotlight, polls) are decided in src/lib/chat-voice.ts and mirrored from the Studio to the Panel via the livescope-control BroadcastChannel.
 - The root owns the browser-safe live-session provider for Dashboard, Chat, and Gifts; local connection and recent events survive client navigation, while the existing Studio and games retain their separate command sessions until explicitly unified.
 - Keep the home dashboard operational and widget diagnostics at /diagnostico; stage unavailable integrations explicitly rather than presenting future modules as connected or playable.
+- Share Live Ranking geometry between the preview and OBS collection; export its decoration separately from original provider browser sources and leave the camera aperture transparent so OBS can supply its own camera.
